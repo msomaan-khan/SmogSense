@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SmogSense datasets and model artifacts
+data/raw/**/*.csv
+data/processed/**/*.csv
+*.parquet
+*.pt
+*.pth
+*.ckpt
+*.h5
