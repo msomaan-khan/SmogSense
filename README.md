@@ -10,7 +10,7 @@ Do weather features, missingness-aware inputs and robust loss functions improve 
 1. Acquire and audit real hourly Lahore PM2.5 observations (station, units, dates, license, gaps).
 2. Combine historical PM2.5 and weather; avoid future observed weather unavailable at forecast time.
 3. Freeze chronological train/validation/test splits and fit preprocessing on training only.
-4. Evaluate persistence and seasonal naive baselines.
+4. Evaluate persistence, seasonal naive, and gradient boosting baselines.
 5. Train LSTM and temporal Transformer models for 6-, 12- and 24-hour forecasts.
 6. Test weather fusion, missingness indicators, Huber vs MSE loss and masking augmentation with controlled ablations.
 7. Evaluate MAE, RMSE, extreme-event recall, missing-sensor robustness, and quantile prediction coverage.
@@ -23,7 +23,7 @@ pip install -r requirements.txt
 pytest -q
 ```
 
-Open `notebooks/01_data_audit.ipynb` after obtaining a real dataset.
+Start with `notebooks/01_SmogSense_Data_Preprocessing.ipynb` for the station coverage audit, weather synchronization, chronological splits, and initial persistence baseline. The complete notebook is prepared in Kaggle and will be pushed separately.
 
 ## Structure
 - `notebooks/` — dataset inspection and model experiments
