@@ -49,13 +49,13 @@ The processed files are `lahore_hourly.csv`, `train.csv`, `val.csv` and `test.cs
 
 ## Limitations
 
-The selected station represents a single monitoring location, not the entire city. Missing observations may introduce selection bias, and the reliability of unusually high readings requires further assessment. The supplementary local observation log is still pending.
+The selected station represents a single monitoring location, not the entire city. Missing observations may introduce selection bias, and the reliability of unusually high readings requires further assessment. The [project-period log](observation_log.csv) has been started using dated secondary evidence; instructor acceptance and ongoing collection remain pending. Earlier historical events are kept separately in [historical_events.csv](historical_events.csv) and are not used for model selection.
 
-Open-Meteo historical weather is model-based reanalysis. Although the preliminary baselines use weather at or before the forecast origin, its actual publication delay has not been verified. These results should therefore be treated as retrospective experiments, not evidence of operational forecast performance. Future observed weather must not be used as an input.
+Open-Meteo historical weather is model-based reanalysis. Although the preliminary baselines use weather at or before the forecast origin, the archive is not an issue-time weather feed. ERA5 updates can lag by 5–7 days ([provider documentation](https://github.com/open-meteo/open-data)). The exact historical model and release timestamps were not recorded. A pollution-only plus calendar configuration is therefore required as a conservative comparison; weather fusion must use verified issue-time inputs before operational claims. Station reporting latency also remains unverified. These results should therefore be treated as retrospective experiments, not evidence of operational forecast performance. Future observed weather must not be used as an input.
 
 ## References
 
 - [OpenAQ](https://openaq.org/) — station PM2.5 measurements.
 - [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) — meteorological reanalysis.
 
-Source-specific attribution and redistribution terms still need to be verified before any public release of the dataset.
+Weather data by Open-Meteo.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); we aligned and transformed the original variables. See [API terms and attribution](https://github.com/open-meteo/open-meteo). Pollution data: US Diplomatic Post Lahore via OpenAQ. [OpenAQ terms](https://docs.openaq.org/about/terms) require attribution and compliance with upstream provider terms. The station-specific license remains unverified; keep redistribution restricted until confirmed. The private Kaggle dataset does not itself establish redistribution permission.
