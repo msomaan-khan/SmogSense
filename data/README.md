@@ -1,0 +1,61 @@
+# SmogSense Dataset
+
+## Sources and station selection
+
+We collected hourly PM2.5 measurements for Lahore from OpenAQ and matched them with historical meteorological data from Open-Meteo. We selected the US Diplomatic Post Lahore monitoring station (location ID 8664, sensor ID 25135) after comparing the historical records of available stations. Its longer observation period made it suitable for studying seasonal pollution patterns.
+
+The station is located at approximately 31.560078° N, 74.33589° E. PM2.5 is measured in µg/m³.
+
+## Data quality
+
+The preprocessing audit produced the following summary:
+
+| Attribute | Value |
+|---|---:|
+| Observation period (UTC) | 2019-05-22 22:00 to 2025-03-04 12:00 |
+| Expected hourly records | 50,703 |
+| Downloaded hourly records | 46,465 |
+| Valid PM2.5 observations | 37,468 |
+| Missing or invalid hourly observations | 13,235 |
+| Valid observation coverage | 73.90% |
+| Longest missing interval | 1,156 hours |
+
+Coverage varies considerably across years. In particular, 2022 has only 47.45% valid hourly coverage. We retained missing observations rather than interpolating across long outages. High pollution readings were retained for further quality assessment and extreme-event analysis.
+
+## Preprocessing
+
+We downloaded pollution measurements in monthly batches, removed duplicate timestamps and constructed a continuous hourly index in UTC. Invalid pollution values were treated as missing, with a binary missingness indicator recording whether a measurement was available.
+
+Historical weather records were joined to the pollution series by timestamp. The predictors include temperature, relative humidity, dew point, precipitation, surface pressure and wind speed. Wind direction, local hour and month are represented using sine and cosine features. Local calendar features use the Asia/Karachi time zone.
+
+## Chronological split
+
+| Split | Rows | PM2.5 coverage | UTC period |
+|---|---:|---:|---|
+| Training | 35,492 | 70.37% | 2019-05-22 22:00 – 2023-06-09 17:00 |
+| Validation | 7,605 | 86.10% | 2023-06-09 18:00 – 2024-04-21 14:00 |
+| Test | 7,606 | 78.15% | 2024-04-21 15:00 – 2025-03-04 12:00 |
+
+The split follows a 70/15/15 chronological allocation. The training-set 90th percentile (270 µg/m³) defines an extreme pollution event for our experiments; it is not a regulatory air-quality threshold. Validation data is used for model comparison, while the test period is reserved for final evaluation. Any learned scaling or imputation parameters must be fitted on training data only.
+
+## Storage and reproducibility
+
+The raw measurements, weather records and processed splits are stored in the private Kaggle dataset [SmogSense Lahore Dataset](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-lahore-dataset). Access is restricted to authorized users. Large data files and model checkpoints are kept outside Git.
+
+- [Data preparation notebook](../notebooks/01_SmogSense_Data_Preprocessing.ipynb)
+- [Baseline experiments](../notebooks/02_SmogSense_Baselines.ipynb)
+
+The processed files are `lahore_hourly.csv`, `train.csv`, `val.csv` and `test.csv`. Reuse these splits for subsequent experiments rather than randomly partitioning the observations again. OpenAQ credentials are supplied through Kaggle Secrets and must not be committed.
+
+## Limitations
+
+The selected station represents a single monitoring location, not the entire city. Missing observations may introduce selection bias, and the reliability of unusually high readings requires further assessment. The supplementary local observation log is still pending.
+
+Open-Meteo historical weather is model-based reanalysis. Although the preliminary baselines use weather at or before the forecast origin, its actual publication delay has not been verified. These results should therefore be treated as retrospective experiments, not evidence of operational forecast performance. Future observed weather must not be used as an input.
+
+## References
+
+- [OpenAQ](https://openaq.org/) — station PM2.5 measurements.
+- [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) — meteorological reanalysis.
+
+Source-specific attribution and redistribution terms still need to be verified before any public release of the dataset.
