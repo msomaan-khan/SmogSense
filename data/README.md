@@ -44,6 +44,17 @@ The raw measurements, weather records and processed splits are stored in the pri
 
 - [Data preparation notebook](../notebooks/01_SmogSense_Data_Preprocessing.ipynb)
 - [Baseline experiments](../notebooks/02_SmogSense_Baselines.ipynb)
+- [Pollution-only XGBoost and weather comparison](../notebooks/03_SmogSense_Pollution_Only_Baseline.ipynb)
+- [LSTM and matched validation](../notebooks/04_SmogSense_LSTM.ipynb)
+
+Notebook 04 also reads the private [baseline checkpoints](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-baseline-checkpoints). Attach both datasets in Kaggle. To recreate the second input, run 02 and 03 separately, then upload their two ZIP exports together as a private dataset. Check the extracted layout under `/kaggle/input/datasets/huzaifaahadi/smogsense-baseline-checkpoints/` before loading the models.
+
+```text
+SmogSense_Baselines/checkpoints/          config.json and xgboost_{6,12,24}h.json
+SmogSense_Weather_Ablation/checkpoints/   pollution_config.json and xgboost_pollution_{6,12,24}h.json
+```
+
+If using a different Kaggle account, adjust the input paths. Keep the fitted scaler, model weights, ZIP exports and timestamped predictions private. The [results guide](../results/README.md) explains which evaluation rows each summary includes.
 
 The processed files are `lahore_hourly.csv`, `train.csv`, `val.csv` and `test.csv`. Reuse these splits for subsequent experiments rather than randomly partitioning the observations again. OpenAQ credentials are supplied through Kaggle Secrets and must not be committed.
 
@@ -51,7 +62,7 @@ The processed files are `lahore_hourly.csv`, `train.csv`, `val.csv` and `test.cs
 
 The selected station represents a single monitoring location, not the entire city. Missing observations may introduce selection bias, and the reliability of unusually high readings requires further assessment. The [project-period log](observation_log.csv) has been started using dated secondary evidence; instructor acceptance and ongoing collection remain pending. Earlier historical events are kept separately in [historical_events.csv](historical_events.csv) and are not used for model selection.
 
-Open-Meteo historical weather is model-based reanalysis. Although the preliminary baselines use weather at or before the forecast origin, the archive is not an issue-time weather feed. ERA5 updates can lag by 5–7 days ([provider documentation](https://github.com/open-meteo/open-data)). The exact historical model and release timestamps were not recorded. A pollution-only plus calendar configuration is therefore required as a conservative comparison; weather fusion must use verified issue-time inputs before operational claims. Station reporting latency also remains unverified. These results should therefore be treated as retrospective experiments, not evidence of operational forecast performance. Future observed weather must not be used as an input.
+Open-Meteo historical weather is model-based reanalysis. Although the preliminary baselines use weather at or before the forecast origin, the archive is not an issue-time weather feed. ERA5 updates can lag by 5–7 days ([provider documentation](https://github.com/open-meteo/open-data)). The exact historical model and release timestamps were not recorded. Notebooks 03 and 04 use pollution history, missingness and calendar inputs for the conservative comparison; weather fusion must use verified issue-time inputs before operational claims. Station reporting latency also remains unverified. These results should therefore be treated as retrospective experiments, not evidence of operational forecast performance. Future observed weather must not be used as an input.
 
 ## References
 

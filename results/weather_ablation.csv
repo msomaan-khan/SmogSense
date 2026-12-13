@@ -1,0 +1,7 @@
+Model,Horizon,MAE,RMSE,Extreme Recall,Samples
+XGBoost Pollution Only,6,46.0724,71.4754,0.5982,6151
+XGBoost With Weather,6,44.6468,68.7962,0.6092,6151
+XGBoost Pollution Only,12,47.5693,73.7633,0.5209,6152
+XGBoost With Weather,12,45.6061,70.6509,0.5302,6152
+XGBoost Pollution Only,24,47.1407,73.3269,0.5406,6262
+XGBoost With Weather,24,46.5521,72.5416,0.5680,6262

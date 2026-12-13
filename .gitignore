@@ -230,3 +230,9 @@ data/processed/**/*.csv
 *.pth
 *.ckpt
 *.h5
+
+*.joblib
+*.ubj
+SmogSense*.zip
+checkpoints/xgboost_*.json
+results/*predictions*.csv
