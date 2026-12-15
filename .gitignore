@@ -236,3 +236,6 @@ data/processed/**/*.csv
 SmogSense*.zip
 checkpoints/xgboost_*.json
 results/*predictions*.csv
+
+results/**/*predictions*.csv
+results/**/*routing_distribution.csv

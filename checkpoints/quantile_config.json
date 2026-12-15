@@ -1,0 +1,52 @@
+{
+    "input_dim": 6,
+    "d_model": 64,
+    "n_heads": 4,
+    "num_layers": 2,
+    "ff_dim": 128,
+    "dropout": 0.1,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "missing_mask": true,
+    "weather": false,
+    "loss": "pinball",
+    "quantiles": [
+        0.1,
+        0.5,
+        0.9
+    ],
+    "horizons": [
+        6,
+        12,
+        24
+    ],
+    "features": [
+        "pm25_input",
+        "missing_mask",
+        "hour_sin",
+        "hour_cos",
+        "month_sin",
+        "month_cos"
+    ],
+    "sequence_length": 72,
+    "batch_size": 64,
+    "seed": 42,
+    "best_epoch": 8,
+    "total_epochs": 15,
+    "best_validation_loss": 0.1299733605628345,
+    "validation_mae": 45.226080968575914,
+    "validation_rmse": 72.51300764841625,
+    "nominal_coverage": 0.8,
+    "observed_coverage_percent": 81.67517664655217,
+    "interval_width": 155.02900877068618,
+    "interval_score": 221.23463938690722,
+    "extreme_threshold": 270.0,
+    "warning_alpha": 0.55,
+    "crossing_prevention": "Softplus",
+    "trainable_parameters": 72585,
+    "checkpoint_sha256": "a0ff1b8cd28c32f8c0bff71f1400cba7f0badc3d50546e9ea7d94885be8b7702",
+    "selection_split": "validation",
+    "test_evaluation_performed": false,
+    "coverage_error_pp": 1.6751766465521678,
+    "evaluation_targets": "Original unscaled observations"
+}

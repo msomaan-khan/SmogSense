@@ -1,60 +1,58 @@
 # SmogSense
 
-**How well can we forecast Lahore’s PM2.5 levels 6, 12 and 24 hours ahead, and how often do we catch extreme pollution?**
+**How well can we forecast Lahore PM2.5 at 6, 12 and 24 hours, including when the sensor stops reporting?**
 
 NUST SEECS · CS-419 Deep Learning · DL-06  
 Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
-We completed the data pipeline, persistence baselines, two XGBoost configurations and a multi-horizon LSTM. **All scores below are from validation.** We are reserving the chronological test period for evaluation after we freeze the experiments.
+[Architecture](ARCHITECTURE.md) · [Experiments](notebooks/README.md) · [Validation results](results/README.md) · [Data](data/README.md) · [Model settings](checkpoints/README.md) · [Roadmap](reports/README.md)
 
-## What we found
+**Notebooks 01–07 are complete.** The current hybrid combines a point forecast with quantile intervals and extreme pollution warnings. We used validation data for model and warning selection. The chronological test split remains reserved for the final comparison.
 
-The pollution-only LSTM achieved the lowest mean absolute error (MAE) at 6 and 24 hours. At 12 hours, XGBoost with weather had lower MAE, while the LSTM caught more extreme hours. The LSTM detected **736 of 1,077** extreme hours against **571** for weather-enabled XGBoost, with **532 versus 320** false alarms.
+## What changed with the hybrid?
 
-| Model | 6 h MAE | 12 h MAE | 24 h MAE | 6 h recall | 12 h recall | 24 h recall |
-|---|---:|---:|---:|---:|---:|---:|
-| Persistence | 62.39 | 77.01 | 55.27 | 51.43% | 37.51% | **57.44%** |
-| Seasonal persistence | 55.23 | 55.10 | 55.27 | 57.88% | 57.29% | **57.44%** |
-| XGBoost with weather | 44.92 | **45.89** | 46.92 | 60.92% | 53.02% | 56.80% |
-| XGBoost without weather | 46.34 | 47.85 | 47.48 | 59.82% | 52.09% | 54.06% |
-| LSTM without weather | **44.45** | 47.39 | **46.35** | **70.51%** | **68.34%** | 56.26% |
+On eligible validation windows with naturally occurring gaps, the hybrid caught **87.18% of extreme forecast targets**. Compared with warning directly from E12E, it missed about 763 fewer targets per seed and produced about 1,128 additional false alarms. The point forecasts had nearly identical MAE.
 
-MAE is in µg/m³. We compared all models at the same forecast times within each horizon, using 6,098, 6,093 and 6,191 observations respectively. The training 90th percentile of 270 µg/m³ defines an extreme hour for this experiment. At 24 hours both persistence rules use the same reading.
+| Strategy | MAE (µg/m³) | RMSE (µg/m³) | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| E12E ensemble | 44.83 | 70.48 | 60.11% | 64.20% | 61.96% |
+| Quantile Transformer | 45.27 | 73.02 | 53.25% | 87.18% | 66.10% |
+| **SmogSense Hybrid** | **44.82** | 70.48 | 53.25% | 87.18% | 66.10% |
 
-![Validation MAE, RMSE, extreme recall and F1 by forecast horizon](results/five_model_performance.png)
+[Mean scores](results/07/natural_hybrid_summary.csv) give equal weight to each of three seeds and three horizons. [Warning counts](results/07/natural_warning_counts.csv) sum forecast records across horizons per seed. A pollution episode can contribute multiple records. The two quantile-based strategies share the same warning rule, which explains their identical detection scores.
 
-[Results and evaluation protocol](results/README.md) · [Full comparison](results/five_model_validation_comparison.csv) · [Warning counts](results/extreme_event_analysis.csv)
+![Natural validation errors by horizon and outage duration, warning scores and counts](results/07/final_hybrid_comparison.png)
 
-## Data and model
+## How a forecast works
 
-We aligned hourly [OpenAQ](https://openaq.org/) observations from the US Diplomatic Post Lahore station with [Open-Meteo](https://open-meteo.com/) weather. Of 50,703 hours from May 2019 to March 2025, 37,468 had valid PM2.5 readings (73.90%). We split the series chronologically into 35,492 training, 7,605 validation and 7,606 test hours.
+We use 72 hours of PM2.5 history and local calendar features. Models trained with a missingness indicator also receive a flag for each missing reading. We count consecutive missing readings at the end of the input window.
 
-The LSTM reads 72 hours of standardized PM2.5, a missingness flag and four local calendar features. We fitted the scaler on observed training values, filled missing standardized inputs with zero and excluded missing targets from the loss. Two 64-unit LSTM layers feed a linear head with three outputs. We restored epoch 4 after early stopping at epoch 11.
+| Trailing gap | Point forecast | Validation windows |
+|---|---|---:|
+| 0–5 hours | E12E weighted ensemble | 6,585 |
+| 6–24 hours | Quantile Transformer median | 54 |
+| Over 24 hours | Flag insufficient data and withhold the forecast | 111 |
 
-The station represents one location. Retrospective weather release times and station reporting delays remain unverified. The common comparison excludes some outages. Read the [data notes](data/README.md) for coverage, attribution, access and operational limitations.
+For eligible windows, the Quantile Transformer provides a nominal 80% interval from P10 to P90. We flag a potential extreme when 0.45 × P50 + 0.55 × P90 reaches 270 µg/m³, the training 90th percentile. This is an experimental threshold.
 
-## Reproduce the work on Kaggle
+**Forecast availability was 98.36%** (6,639 of 6,750 windows). This measures how often the system issued a forecast. [Interval coverage](results/README.md#uncertainty-and-outages) measures how often the interval contained the observation. No observed extreme targets occurred in the natural 6–24 hour gap group, so its recall remains unknown.
 
-Use a separate working session for each notebook. If you already have the frozen splits and both checkpoint sets, start at 04.
+## Reproduce the experiments
 
-| Notebook | Inputs and purpose |
-|---|---|
-| [01 · Preprocessing](notebooks/01_SmogSense_Data_Preprocessing.ipynb) | Set the Kaggle secret `OPENAQ_API_KEY` to repeat collection. Audit coverage and create chronological splits. |
-| [02 · Baselines](notebooks/02_SmogSense_Baselines.ipynb) | Attach the private Lahore dataset. Evaluate persistence and train weather-enabled XGBoost. |
-| [03 · Weather ablation](notebooks/03_SmogSense_Pollution_Only_Baseline.ipynb) | Use the same splits to train pollution-only XGBoost. |
-| [04 · LSTM](notebooks/04_SmogSense_LSTM.ipynb) | Attach both [private inputs](data/README.md#storage-and-reproducibility). Train on a GPU, restore the best weights and compare all five models. |
+We aligned hourly [OpenAQ](https://openaq.org/) observations from the US Diplomatic Post Lahore station with [Open-Meteo](https://open-meteo.com/) weather. Of 50,703 hours from May 2019 to March 2025, 37,468 had valid PM2.5 readings (73.90%). The chronological splits contain 35,492 training, 7,605 validation and 7,606 test hours.
 
-The notebooks contain the original experiments and saved outputs. For local checks from the repository root, activate a Python virtual environment and run:
+1. Review [station coverage, attribution and private inputs](data/README.md). Historical observations represent a single site. Reporting delays are uncertain, and the weather comparison is retrospective.
+2. Follow the [Kaggle run order](notebooks/README.md) and [checkpoint guide](checkpoints/README.md). Keep private datasets, weights and timestamped predictions outside Git.
+3. From the repository root, run the aggregate validation check with Python 3.10+ or install dependencies in a virtual environment for the full unit tests.
 
 ```bash
+python scripts/check_results.py
 python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-The [LSTM configuration](checkpoints/lstm_config.json) records the training environment. Keep model weights, private data and row-level predictions outside Git.
+## Next experiments
 
-## Work in progress
+We plan to compare **PatchTST**, **time-series JEPA** and a **multi-task Transformer** against the current hybrid before freezing model choices. The [architecture plan](ARCHITECTURE.md#planned-comparisons) specifies what each would test. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
 
-We plan to compare a temporal Transformer with the LSTM, isolate weather and missingness effects, compare MSE with Huber loss, evaluate quantile intervals and simulate sensor outages. Final testing and the Streamlit dashboard remain pending. We are also maintaining the [observation log](data/observation_log.csv) separately from training data.
-
-AI assistance supported coding, debugging and documentation. The reported measurements come from the saved experiment outputs.
+AI assistance supported coding, debugging and documentation. Saved experiment outputs provide the reported measurements.

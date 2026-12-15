@@ -1,0 +1,23 @@
+{
+    "E12A_Accuracy": {
+        "E9_Huber_No_Mask": 0.5,
+        "E11_Huber_LowerLR_NoMask": 0.5
+    },
+    "E12B_Balanced": {
+        "E9_Huber_No_Mask": 0.75,
+        "E6_Weighted_MSE": 0.25
+    },
+    "E12C_Extreme": {
+        "E9_Huber_No_Mask": 0.5,
+        "E6_Weighted_MSE": 0.5
+    },
+    "E12D_Precision_Recall": {
+        "E5_Huber_Loss": 0.5,
+        "E6_Weighted_MSE": 0.5
+    },
+    "E12E_Triple": {
+        "E9_Huber_No_Mask": 0.4,
+        "E11_Huber_LowerLR_NoMask": 0.3,
+        "E6_Weighted_MSE": 0.3
+    }
+}

@@ -1,0 +1,20 @@
+# Model configurations and private weights
+
+This directory publishes settings. Run the [notebooks](../notebooks/README.md) or obtain authorized access to their private exports for fitted weights and scalers.
+
+| Stage | Configuration |
+|---|---|
+| 02–04 | [Weather baseline](config.json), [pollution baseline](pollution_config.json), [LSTM](lstm_config.json) |
+| 05 | [Temporal Transformer settings](transformer_config.json) transcribed from the executed notebook |
+| 06 | [11 training configurations](optimization_configs.json) collected from seed 42 JSON files, [ensembles](ensemble_config.json), [E13C simulated policy](e13c_adaptive_config.json) |
+| 07 | [Seed 42 quantile configuration](quantile_config.json), [warning rule](warning_config.json), [hybrid policy](smogsense_hybrid_config.json) |
+
+## Restore the hybrid
+
+Use the private 07 final archive with its own `artifact_manifest.csv`. Verify each listed file's byte count and SHA256 before loading it. Only load trusted weights and scalers. The recorded quantile checkpoint hash belongs to the original seed 42 run.
+
+- Each seed uses E6, E9, E11 and one Quantile Transformer. There are 12 weight files across seeds 42, 123 and 2026. The 06 export includes E8 for E13C. The 07 hybrid replaces that fallback with P50.
+- For the point models, append `_best.pt` to the experiment name for seed 42, or `_seed_123_best.pt` and `_seed_2026_best.pt` for other seeds.
+- Quantile weights are `quantile_transformer_best.pt`, `quantile_seed_123_best.pt` and `quantile_seed_2026_best.pt`. Use `quantile_config.json` for seed 42 and the corresponding seed-specific JSON for each other run.
+- Use `pm25_scaler.joblib` fitted on observed training values. Restore the exact feature order from the model configuration. Follow Notebook 07 for model definitions, clipping, inverse transformation, routing and alert calculation.
+- The metrics in the warning configuration describe weight selection on seed 42. See the [results guide](../results/README.md) for three-seed evaluation.

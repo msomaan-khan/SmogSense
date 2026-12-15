@@ -1,0 +1,82 @@
+"""Check published validation summaries without weights or private inputs."""
+
+import csv
+import json
+from itertools import product
+from math import isclose
+from pathlib import Path
+from statistics import mean
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def table(name):
+    with (ROOT / "results" / name).open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def config(name):
+    return json.loads((ROOT / "checkpoints" / name).read_text(encoding="utf-8"))
+
+
+def check_grid(rows, keys, axes):
+    expected = set(product(*axes))
+    actual = {tuple(row[k] for k in keys) for row in rows}
+    if actual != expected or len(actual) != len(rows):
+        raise ValueError(f"Missing, unexpected or duplicate combinations for {keys}")
+
+
+def check_means(rows, summary, keys, metrics):
+    groups = {}
+    for row in rows:
+        groups.setdefault(tuple(row[k] for k in keys), []).append(row)
+    for row in summary:
+        group = tuple(row[k] for k in keys)
+        members = groups.pop(group)
+        for metric in metrics:
+            values = [float(m[metric]) for m in members if m[metric]]
+            if not values and not row[metric]:
+                continue
+            if not values or not isclose(mean(values), float(row[metric]), abs_tol=1e-8):
+                raise ValueError(f"Mismatch for {group} in {metric}")
+    if groups:
+        raise ValueError(f"Missing summaries for {list(groups)}")
+
+
+def main():
+    policy = config("smogsense_hybrid_config.json")
+    weights = config("ensemble_config.json")["E12E_Triple"]
+    if weights != policy["ensemble_weights"] or not isclose(sum(weights.values()), 1):
+        raise ValueError("E12E weights disagree")
+    warning = config("warning_config.json")
+    best = max(table("07/warning_score_summary.csv"), key=lambda r: float(r["F1"]))
+    if not (float(best["Alpha"]) == warning["selected_alpha"] == policy["warning_alpha"]):
+        raise ValueError("Warning selection disagrees with the validation sweep")
+    seeds = list(map(str, policy["seeds"]))
+    horizons = list(map(str, policy["horizons"]))
+    metrics = ["MAE", "RMSE", "Precision", "Recall", "F1"]
+    natural = table("07/natural_hybrid_evaluation.csv")
+    check_grid(natural, ["Seed", "Horizon", "Condition", "Strategy"], [
+        seeds, horizons, ["All Eligible", "No Outage", "Short Outage", "Moderate Outage"],
+        ["E12E_Static", "Quantile_Static", "SmogSense_Hybrid"]])
+    check_means(natural, table("07/natural_hybrid_summary.csv"), ["Condition", "Strategy"], metrics)
+    for row in natural:
+        if row["Condition"] == "All Eligible":
+            expected = {"6": 6441, "12": 6411, "24": 6365}
+            if int(row["Samples"]) != expected[row["Horizon"]]:
+                raise ValueError("Unexpected natural evaluation sample count")
+    for path, summary, count in [
+        ("06/complete_robustness_comparison.csv", "06/complete_robustness_leaderboard.csv", 10),
+        ("07/final_cross_model_results.csv", "07/final_model_leaderboard.csv", 12),
+    ]:
+        rows, scores = table(path), table(summary)
+        if len(scores) != count:
+            raise ValueError(f"Unexpected model count in {summary}")
+        check_grid(rows, ["Experiment", "Seed", "Horizon", "Outage"],
+                   [[r["Experiment"] for r in scores], seeds, horizons, ["0", "6", "12", "24"]])
+        check_means(rows, scores, ["Experiment"], metrics + ["Extreme MAE"])
+    print("Validation summaries verified across 360 + 432 simulated and 108 natural evaluations.")
+
+
+if __name__ == "__main__":
+    main()

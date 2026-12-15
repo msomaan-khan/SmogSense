@@ -1,0 +1,7 @@
+Strategy,Seed,Detected Extremes,Missed Extremes,False Alarms
+E12E Warning,42,2223,1098,1486
+E12E Warning,123,2161,1160,1467
+E12E Warning,2026,2012,1309,1296
+Hybrid Warning,42,2915,406,2639
+Hybrid Warning,123,2886,435,2533
+Hybrid Warning,2026,2885,436,2460

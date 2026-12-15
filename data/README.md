@@ -46,6 +46,11 @@ The raw measurements, weather records and processed splits are stored in the pri
 - [Baseline experiments](../notebooks/02_SmogSense_Baselines.ipynb)
 - [Pollution-only XGBoost and weather comparison](../notebooks/03_SmogSense_Pollution_Only_Baseline.ipynb)
 - [LSTM and matched validation](../notebooks/04_SmogSense_LSTM.ipynb)
+- [Temporal Transformer](../notebooks/05_SmogSense_Temporal_Transformer.ipynb)
+- [Optimization and robustness](../notebooks/06_SmogSense_Optimization.ipynb)
+- [Quantile and hybrid evaluation](../notebooks/07_SmogSense_Uncertainty.ipynb)
+
+See the [run order](../notebooks/README.md) for the private 04 and 06 exports consumed by 05 and 07. The current hybrid uses PM2.5, missingness and local calendar inputs. Archived weather is limited to retrospective experiments.
 
 Notebook 04 also reads the private [baseline checkpoints](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-baseline-checkpoints). Attach both datasets in Kaggle. To recreate the second input, run 02 and 03 separately, then upload their two ZIP exports together as a private dataset. Check the extracted layout under `/kaggle/input/datasets/huzaifaahadi/smogsense-baseline-checkpoints/` before loading the models.
 

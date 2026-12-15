@@ -1,0 +1,11 @@
+{
+    "selected_alpha": 0.55,
+    "p50_weight": 0.44999999999999996,
+    "p90_weight": 0.55,
+    "extreme_threshold": 270.0,
+    "selection_metric": "Mean validation F1 across horizons",
+    "precision": 0.524272210004621,
+    "recall": 0.8777476663655527,
+    "f1": 0.6564102803005666,
+    "selection_split": "validation"
+}

@@ -1,0 +1,46 @@
+{
+    "model_name": "SmogSense_Hybrid",
+    "normal_forecast": "E12E_Triple",
+    "outage_forecast": "Quantile_Transformer_P50",
+    "uncertainty_model": "Quantile_Transformer",
+    "warning_model": "Quantile_Transformer",
+    "warning_alpha": 0.55,
+    "extreme_threshold": 270.0,
+    "ensemble_weights": {
+        "E9_Huber_No_Mask": 0.4,
+        "E11_Huber_LowerLR_NoMask": 0.3,
+        "E6_Weighted_MSE": 0.3
+    },
+    "quantiles": [
+        0.1,
+        0.5,
+        0.9
+    ],
+    "seeds": [
+        42,
+        123,
+        2026
+    ],
+    "horizons": [
+        6,
+        12,
+        24
+    ],
+    "sequence_length": 72,
+    "evaluated_outages": [
+        0,
+        6,
+        12,
+        24
+    ],
+    "evaluation_split": "validation",
+    "automatic_hybrid_routing_verified": true,
+    "test_evaluation_performed": false,
+    "forecast_coverage_percent": 98.35555555555555,
+    "routing_rules": {
+        "0_to_5_hours": "E12E_Triple",
+        "6_to_24_hours": "Quantile_Transformer_P50",
+        "above_24_hours": "Insufficient_Data"
+    },
+    "natural_outage_evaluation_completed": true
+}
