@@ -65,7 +65,7 @@ The processed files are `lahore_hourly.csv`, `train.csv`, `val.csv` and `test.cs
 
 ## Limitations
 
-The selected station represents a single monitoring location, not the entire city. Missing observations may introduce selection bias, and the reliability of unusually high readings requires further assessment. The [project-period log](observation_log.csv) has been started using dated secondary evidence; instructor acceptance and ongoing collection remain pending. Earlier historical events are kept separately in [historical_events.csv](historical_events.csv) and are not used for model selection.
+The selected station represents a single monitoring location, not the entire city. Missing observations may introduce selection bias, and the reliability of unusually high readings requires further assessment. The [supplementary observation log](observation_log.csv) records dated secondary evidence. Instructor acceptance of remote evidence remains pending. Earlier historical events are kept separately in [historical_events.csv](historical_events.csv) and are not used for model selection.
 
 Open-Meteo historical weather is model-based reanalysis. Although the preliminary baselines use weather at or before the forecast origin, the archive is not an issue-time weather feed. ERA5 updates can lag by 5–7 days ([provider documentation](https://github.com/open-meteo/open-data)). The exact historical model and release timestamps were not recorded. Notebooks 03 and 04 use pollution history, missingness and calendar inputs for the conservative comparison; weather fusion must use verified issue-time inputs before operational claims. Station reporting latency also remains unverified. These results should therefore be treated as retrospective experiments, not evidence of operational forecast performance. Future observed weather must not be used as an input.
 
@@ -78,4 +78,23 @@ Weather data by Open-Meteo.com, [CC BY 4.0](https://creativecommons.org/licenses
 
 ## Verification update (12 December 2026)
 
-[Station metadata](https://explore.openaq.org/locations/8664) identifies StateAir Lahore as provider but does not display a license. Credit the US Department of State, EPA AirNow and OpenAQ; treat observations as preliminary under [AirNow guidelines](https://docs.airnowapi.org/docs/DataUseGuidelines.pdf). Exact upstream permission remains unconfirmed. [Open-Meteo archive documentation](https://open-meteo.com/en/docs/historical-weather-api) confirms five-day ERA5 delay; the original request did not pin a model. Exclude archive weather from conservative experiments, and use only PM2.5 received by issue time plus calendar features. Historical receipt timestamps are not available, so operational claims remain conditional. The observation log now contains verified published reports for December 10 and 11, not firsthand readings. Continue collection and obtain instructor approval of remote evidence.
+[Station metadata](https://explore.openaq.org/locations/8664) identifies StateAir Lahore as provider but does not display a license. Credit the US Department of State, EPA AirNow and OpenAQ; treat observations as preliminary under [AirNow guidelines](https://docs.airnowapi.org/docs/DataUseGuidelines.pdf). Exact upstream permission remains unconfirmed. [Open-Meteo archive documentation](https://open-meteo.com/en/docs/historical-weather-api) confirms five-day ERA5 delay; the original request did not pin a model. Exclude archive weather from conservative experiments, and use only PM2.5 received by issue time plus calendar features. Historical receipt timestamps are not available, so operational claims remain conditional. The first two secondary reports covered 10 and 11 December.
+
+## Supplementary observation log · 16 December 2026
+
+We reconstructed Lahore city AQI records from published sources for 1 November through 16 December 2026, Pakistan time. The log contains 46 reported values on 45 dates. A separate pending row records the absence of a verified 16 December value at review. Blank values are unknown. The dates identify the observations, while `reviewed_on` records this audit. These are retrospective records, not firsthand measurements.
+
+| Source | Records | Interpretation |
+|---|---:|---|
+| Good Air daily world reports | 42 | City US AQI at 12:00 UTC (17:00 PKT). Reports list selected cities, so inclusion depends on pollution rankings. |
+| AQI.in | 1 | Lahore calendar value for 13 November. The precise hour is unknown. |
+| Pakistan Era | 1 | Punjab EPA reading for 6 December at 14:00 PKT. |
+| Dawn and The Express Tribune | 2 | Original reports for 10 and 11 December. The 08:00 reading on 11 December is separate from that afternoon’s ranking. |
+
+Each reported row links to its source. The AQI.in calendar can change as the dashboard updates. We left the averaging period unspecified where the report does not establish it. A snapshot time alone does not identify the averaging period. Differences in scale, provider, station mix and timestamp prevent treating all rows as a consistent daily time series. A city missing from a ranking is not evidence of clean air.
+
+### Use in subsequent experiments
+
+Keep these records out of the frozen 2019–2025 splits. Every row has `training_eligible=no` and an empty `pm25_ug_m3`. City AQI cannot supply an hourly PM2.5 target. Use the dated records for context when reviewing episodes, without inferring concentration or computing MAE against AQI.
+
+For new observations, collect a separate hourly series with station and sensor identifiers, measurement units, interval bounds, time zone, quality flags, source, actual receipt timestamp and retrieval time. Check for instrument changes and overlap. A different site requires a separate transfer evaluation. Preserve missing hours and use only inputs received by forecast time. Freeze the models before comparing predictions against later observed concentrations. Keep local field notes and evidence distinct from backfilled observations.
