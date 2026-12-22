@@ -1,6 +1,6 @@
 # Reports and remaining work
 
-The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [interim experiment plan](interim_experiment_plan.md) record the earlier project stage. For the completed work through Notebook 09B, see the [current architecture](../ARCHITECTURE.md) and [validation evidence](../results/README.md).
+The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [interim experiment plan](interim_experiment_plan.md) record the earlier project stage. For the completed work through Notebook 10, see the [current architecture](../ARCHITECTURE.md) and [validation evidence](../results/README.md).
 
 ## Proposed milestones
 
@@ -8,7 +8,7 @@ The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [interim experi
 |---|---|
 | 08–09 · Completed | [V2 data and PatchTST evidence](../results/README.md#multi-station-experiments). The standard comparison used one epoch. |
 | 09B · Completed | [Training duration](../results/README.md#09b-training-duration) compared 27 conditions. Carry five-epoch P2 forward as a validation reference. |
-| 10 · Planned | Compare time-series JEPA pretraining with a randomly initialized encoder. |
+| 10 · Completed | [JEPA comparison](../results/README.md#10-jepa-pretraining) reduced mean validation MAE by 0.86% across three seeds. Retain both initializations as references. |
 | 11 · Planned | Evaluate multi-task point, exceedance and interval heads against single-task controls. |
 | 12 · Planned | Freeze selections on matched development samples. Score temporal and spatial holdouts separately. Report failures, coverage and inference cost. |
 | Prototype | Demonstrate [6/12/24-hour forecasts](../dashboard/README.md) on unseen inputs and document inference time. |

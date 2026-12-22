@@ -24,6 +24,24 @@ Distance weighting achieved mean reconstruction MAE of 9.76 µg/m³ with simulta
 
 Winter models used five epochs on expanding windows with seed 42. The recipe was chosen using later development data, so these are retrospective diagnostics. Standard validation and winter scores cannot be combined into a single ranking. Neither test split has been scored.
 
+### 10 JEPA pretraining
+
+[Notebook 10](../notebooks/10_SmogSense_JEPA.ipynb) used 4,702 training windows and three seeds. The scratch controls reproduced the five-epoch P2 results from 09B. Each of six runs had 36,838 matched validation forecasts. Positive gains mean lower MAE after pretraining.
+
+| Seed | Scratch | JEPA | MAE reduction (µg/m³) |
+|---|---:|---:|---:|
+| 42 | 16.5723 | 16.1497 | +0.4225 |
+| 123 | 16.0466 | 16.3123 | −0.2657 |
+| 2026 | 16.9622 | 16.6922 | +0.2700 |
+
+Mean MAE fell from 15.3027 to 15.1966 at 6 hours, 16.5737 to 16.3473 at 12 hours and 17.7213 to 17.6273 at 24 hours. When the origin reading was missing, mean MAE fell from 18.8762 to 18.6222. These are naturally missing readings. This experiment did not simulate outage lengths or assess winter warnings.
+
+![JEPA training loss, cosine diagnostics, paired gains and horizon errors](10/jepa_comparison.png)
+
+[Runs](10/runs.csv) · [Summary](10/summary.csv) · [Pairs](10/paired.csv) · [Pretraining](10/pretraining.csv) · [Horizons](10/by_Horizon.csv) · [Stations](10/by_Sensor_ID.csv) · [Origin gaps](10/by_missing_mask.csv)
+
+Pretraining used extra compute and required fully observed target blocks. This favors better-covered periods. Three seeds describe initialization variability. Repeated use of the same validation period limits conclusions about generalization.
+
 ### 09B training duration
 
 [Notebook 09B](../notebooks/09B_SmogSense_Extended.ipynb) held the P1G settings fixed and varied the number of epochs. Each of nine [tuning runs](09B/tuning.csv) used the last 28 days of training for early stopping. The selected schedules were replayed on full training data. Seven selected schedules matched the one-epoch control, giving 20 unique refits across 27 comparisons.

@@ -104,7 +104,37 @@ def check_duration():
     print("09B schedules, reproduction and aggregate metrics verified.")
 
 
+def check_jepa():
+    cfg = config("jepa.json")
+    seeds = list(map(str, cfg["seeds"]))
+    arms = ["Scratch", "JEPA"]
+    runs = table("10/runs.csv")
+    check_grid(runs, ["Arm", "Seed"], [arms, seeds])
+    check_grid(table("10/by_Horizon.csv"), ["Arm", "Seed", "Horizon"], [arms, seeds, ["6", "12", "24"]])
+    epochs = [str(i + 1) for i in range(cfg["pretrain_epochs"])]
+    check_grid(table("10/pretraining.csv"), ["Seed", "Epoch"], [seeds, epochs])
+    pairs = table("10/paired.csv")
+    check_grid(pairs, ["Seed"], [seeds])
+    old = {r["Seed"]: r for r in table("09B/matched_runs.csv")
+           if r["Experiment"] == "P2_Spatial" and r["Arm"] == "Five"}
+    for r in runs:
+        if int(r["Samples"]) != 36838 or int(r["Total_Epochs"]) != cfg["supervised_epochs"]:
+            raise ValueError("Unexpected JEPA comparison budget")
+        if r["Arm"] == "Scratch":
+            for metric in ("MAE", "RMSE"):
+                if not isclose(float(r[metric]), float(old[r["Seed"]][metric]), abs_tol=1e-6):
+                    raise ValueError("Scratch control differs from 09B")
+    for pair in pairs:
+        values = {r["Arm"]: float(r["MAE"]) for r in runs if r["Seed"] == pair["Seed"]}
+        gain = values["Scratch"] - values["JEPA"]
+        for key, value in dict(values, Gain_ug_m3=gain, Gain_pct=100 * gain / values["Scratch"]).items():
+            if not isclose(float(pair[key]), value, abs_tol=1e-8):
+                raise ValueError("Inconsistent JEPA paired gain")
+    print("JEPA schedules, matched controls and paired gains verified.")
+
+
 def main():
+    check_jepa()
     check_duration()
     check_v2()
     policy = config("smogsense_hybrid_config.json")

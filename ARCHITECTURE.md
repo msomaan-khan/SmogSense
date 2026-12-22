@@ -60,12 +60,19 @@ The selected P1G configuration uses 12-hour patches at stride 6, 64 embedding di
 
 Each feature set and seed used its own internal MAE run with up to 50 epochs and patience seven. We replayed the selected learning rates from scratch on the full training period and compared them with one and five epochs at 0.0003. Identical schedules shared a checkpoint. The [five-epoch P2 control](results/09B/summary.csv) led standard validation. The [internally selected schedules](checkpoints/patchtst_09B_schedules.json) chose one epoch for all P2 seeds. Keep these results separate from the single-seed winter analysis.
 
+## Notebook 10 · JEPA pretraining
+
+The [time-series adaptation](notebooks/10_SmogSense_JEPA.ipynb) of [JEPA](https://arxiv.org/abs/2301.08243) uses local PM2.5 within each station’s training period. Each 72-hour example contains 48 context hours with at least 36 observed readings and 24 fully observed hidden hours. Scaling uses context only. Seven context patches and three hidden patches exclude the boundary-crossing patch.
+
+A predictor maps online context embeddings to three target embeddings. The target encoder receives no gradients and tracks the online weights with EMA momentum 0.996. Smooth L1 prediction loss and a variance penalty train the online branch. Only the patch embedding, Transformer layers and encoder normalization transfer to P2. Both arms start with identical downstream heads within each seed and fine-tune all parameters for five epochs.
+
+[Settings](checkpoints/jepa.json) · [Matched evaluation](results/README.md#10-jepa-pretraining)
+
 ## Planned comparisons
 
 | Candidate | Starting design | Question and control |
 |---|---|---|
 | Hourly V2 control | Use matched inputs, loss and training budgets with an hourly Transformer. | Does patching itself help? |
-| 10 · Time-series JEPA | Train a context encoder and predictor to estimate target embeddings from held-out temporal segments. Update the stop-gradient target encoder by exponential moving average. Fine-tune a three-horizon head. | Compare pretrained and randomly initialized versions of the same encoder, especially during outages. Keep all pretraining targets inside the training split. |
 | 11 · Multi-task Transformer | Share an encoder across a Huber regression head, weighted binary cross-entropy exceedance head and pinball quantile head. Mask missing targets in every loss. | Compare with single-task heads and tune loss weights and warning thresholds on validation. Measure precision, missed extremes and false alarms alongside F1. |
 
 ## Selection protocol

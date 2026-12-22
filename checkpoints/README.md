@@ -26,3 +26,7 @@ Use the private 07 final archive with its own `artifact_manifest.csv`. Verify ea
 ## Notebook 09B
 
 Use the private `SmogSense_09B_Extended_Final.zip` and verify `manifest09B.json`. Map each [comparison](../results/09B/matched_runs.csv) to its checkpoint by filename. The [selected schedules](patchtst_09B_schedules.json) give one learning rate per epoch. One and Five use a constant 0.0003. Rebuild with `factory09b` using the checkpoint feature set, model configuration and seed. Shared filenames indicate reused fits.
+
+## Notebook 10
+
+Check the private `SmogSense_10_JEPA_Final.zip` against `manifest10.json`. The [JEPA settings](jepa.json) specify the model, seed list and pretraining schedule. Use the six supervised checkpoints for inference. Build the matching architecture with `build10(FEATURE, MC, seed, False)` and load the full supervised model state strictly, as in Cell 14. The three pretraining files are for transfer and recovery only.

@@ -14,6 +14,7 @@ Start each notebook in a fresh working directory. The links below point to execu
 | [08 · Data enhancement](08_SmogSense_Data_Enhancement.ipynb) | Audit V1, build V2 from OpenAQ and export `SmogSense_08_Data_Enhancement_Final.zip`. |
 | [09 · PatchTST](09-smogsense-patchtst.ipynb) | Attach [Dataset V2](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-lahore-multi-station-dataset-v2). Compare temporal, spatial and recovery features. Export `SmogSense_09_PatchTST_Final.zip`. |
 | [09B · Training duration](09B_SmogSense_Extended.ipynb) | Use the same extracted V2 dataset and GPU. No 09 weights required. Run all 13 cells and retain `SmogSense_09B_Extended_Final.zip` privately. |
+| [10 · JEPA](10_SmogSense_JEPA.ipynb) | Attach extracted V2 and enable a GPU. Run all 14 code cells. No 09B weights or secrets are required. Keep `SmogSense_10_JEPA_Final.zip` private. |
 
 ## Running 08 and 09
 

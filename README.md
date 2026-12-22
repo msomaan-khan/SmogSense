@@ -7,7 +7,20 @@ Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
 [Architecture](ARCHITECTURE.md) · [Experiments](notebooks/README.md) · [Validation results](results/README.md) · [Data](data/README.md) · [Model settings](checkpoints/README.md) · [Roadmap](reports/README.md)
 
-**Notebooks 01–09B are complete through development evaluation.** [Notebook 08](notebooks/08_SmogSense_Data_Enhancement.ipynb) built a separate 12-station dataset. [Notebook 09](notebooks/09-smogsense-patchtst.ipynb) tested whether observations from nearby stations improve forecasts. The temporal and spatial tests remain reserved.
+**Notebooks 01–10 are complete through development evaluation.** [Notebook 08](notebooks/08_SmogSense_Data_Enhancement.ipynb) built a separate 12-station dataset. [Notebook 09](notebooks/09-smogsense-patchtst.ipynb) tested whether observations from nearby stations improve forecasts. The temporal and spatial tests remain reserved.
+
+## Does self-supervised pretraining help?
+
+[Notebook 10](notebooks/10_SmogSense_JEPA.ipynb) compared the same spatial PatchTST with and without JEPA pretraining. Both received five supervised epochs on the same V2 data. JEPA added five self-supervised epochs.
+
+| Initialization | Validation MAE ± seed SD (µg/m³) | RMSE (µg/m³) |
+|---|---:|---:|
+| From scratch | 16.5270 ± 0.4595 | 23.5931 |
+| JEPA | **16.3847 ± 0.2784** | **23.4599** |
+
+Pretraining reduced mean MAE by **0.1423 µg/m³ (0.86%)**. It helped seeds 42 and 2026 but increased error for seed 123. The largest average gain was at 12 hours. This small validation gain needs confirmation on held-out data.
+
+[Paired results](results/10/paired.csv) · [Method and limitations](results/README.md#10-jepa-pretraining)
 
 ## How much training helped?
 
@@ -85,6 +98,6 @@ python -m pytest -q
 
 ## Next experiments
 
-Next, evaluate **time-series JEPA** and a **multi-task Transformer** on matched V2 samples. The [architecture plan](ARCHITECTURE.md#planned-comparisons) specifies what each would test. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
+Next, evaluate a **multi-task Transformer** on matched V2 samples. The [architecture plan](ARCHITECTURE.md#planned-comparisons) specifies what each would test. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
 
 AI assistance supported coding, debugging and documentation. Saved experiment outputs provide the reported measurements.

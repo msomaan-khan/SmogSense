@@ -1,0 +1,33 @@
+{
+  "pretrain_epochs": 5,
+  "supervised_epochs": 5,
+  "momentum": 0.996,
+  "feature": "P2_Spatial",
+  "model": {
+    "seq_len": 72,
+    "patch_len": 12,
+    "stride": 6,
+    "d_model": 64,
+    "n_heads": 4,
+    "num_layers": 2,
+    "ff_dim": 128,
+    "dropout": 0.2,
+    "fusion_dim": 64,
+    "output_dim": 3
+  },
+  "revin": {
+    "eps": 1e-05,
+    "min_std": 0.05,
+    "min_observations": 6
+  },
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "context_hours": 48,
+  "hidden_hours": 24,
+  "pretrain_lr": 0.0003,
+  "variance_weight": 0.1,
+  "pretrain_weight_decay": 0.0001
+}
