@@ -133,7 +133,25 @@ def check_jepa():
     print("JEPA schedules, matched controls and paired gains verified.")
 
 
+def check_multitask():
+    spec = config("multitask.json")
+    rows = table("11/all_metrics.csv")
+    for winter, name in [(False, "standard_summary"), (True, "winter_macro")]:
+        folds = spec["folds"] if winter else ["Standard"]
+        seeds = [spec["winter_seed"]] if winter else spec["seeds"]
+        group = [r for r in rows if r["Fold"] in folds]
+        check_grid(group, ["Fold", "Arm", "Seed", "Horizon"],
+                   [folds, spec["arms"], list(map(str, seeds)), ["0", "6", "12", "24"]])
+        summary = table(f"11/{name}.csv")
+        check_means([r for r in group if r["Horizon"] == "0"], summary,
+                    ["Arm"], [k for k in summary[0] if k != "Arm"])
+    if len(rows) != 112:
+        raise ValueError("Unexpected multi-task result count")
+    print("Notebook 11 verified across 12 standard and 16 winter runs.")
+
+
 def main():
+    check_multitask()
     check_jepa()
     check_duration()
     check_v2()

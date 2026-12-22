@@ -68,12 +68,23 @@ A predictor maps online context embeddings to three target embeddings. The targe
 
 [Settings](checkpoints/jepa.json) · [Matched evaluation](results/README.md#10-jepa-pretraining)
 
+## Notebook 11 · Multi-task learning
+
+[Notebook 11](notebooks/11_SmogSense_Multitask.ipynb) uses a shared spatial PatchTST encoder with 12 input features, 72 hours of history, mask-aware RevIN and 12-hour patches at stride 6. Each head predicts at 6, 12 and 24 hours. Missing targets are excluded from the losses.
+
+| Head | Objective | Joint loss weight |
+|---|---|---:|
+| Point | Huber regression | 1.0 |
+| Warning | Weighted binary cross-entropy for PM2.5 ≥ 270 µg/m³ | 0.1 |
+| Interval | Pinball loss for P10, P50 and P90 | 0.5 |
+
+Each single-task control trains one objective. All four models use five epochs. The warning score cutoff is 0.5. [Configuration](checkpoints/multitask.json) · [Evaluation](results/README.md#11-multi-task-learning)
+
 ## Planned comparisons
 
 | Candidate | Starting design | Question and control |
 |---|---|---|
 | Hourly V2 control | Use matched inputs, loss and training budgets with an hourly Transformer. | Does patching itself help? |
-| 11 · Multi-task Transformer | Share an encoder across a Huber regression head, weighted binary cross-entropy exceedance head and pinball quantile head. Mask missing targets in every loss. | Compare with single-task heads and tune loss weights and warning thresholds on validation. Measure precision, missed extremes and false alarms alongside F1. |
 
 ## Selection protocol
 

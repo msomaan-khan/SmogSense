@@ -12,3 +12,7 @@ The Streamlit prototype is pending. The executed [hybrid notebook](../notebooks/
 ## V2 prototype requirements
 
 Display the station, issue time, horizon, last local observation and available neighbour count. Label the one-hour delay as simulated. The [PatchTST comparison](../results/README.md#multi-station-experiments) supports separate selectors for point error and winter warning performance. Only the V1 quantile model supplies prediction intervals. Keep the two dataset versions visible and report unavailable inputs explicitly.
+
+## V2 candidate review
+
+JEPA leads standard validation for point forecasts. The [Notebook 11 comparison](../results/README.md#11-multi-task-learning) shows that the joint model's nominal 80% interval covered 65.51% of standard validation targets. Display empirical coverage alongside any experimental interval. Keep the V1 warning rule separate until a V2 operating threshold and outage policy have been validated and frozen.

@@ -30,3 +30,7 @@ Use the private `SmogSense_09B_Extended_Final.zip` and verify `manifest09B.json`
 ## Notebook 10
 
 Check the private `SmogSense_10_JEPA_Final.zip` against `manifest10.json`. The [JEPA settings](jepa.json) specify the model, seed list and pretraining schedule. Use the six supervised checkpoints for inference. Build the matching architecture with `build10(FEATURE, MC, seed, False)` and load the full supervised model state strictly, as in Cell 14. The three pretraining files are for transfer and recovery only.
+
+## Notebook 11
+
+[Multi-task configuration](multitask.json) records the feature order, model dimensions, normalization, loss weights, thresholds and seeds. The private SmogSense_11_Multitask_Final.zip contains 28 checkpoints. Verify the files against manifest11.json before reuse. [Validation metrics](../results/11/all_metrics.csv) identify each run by fold, arm and seed. Horizon 0 pools the three forecast horizons.

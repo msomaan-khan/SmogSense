@@ -7,7 +7,13 @@ Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
 [Architecture](ARCHITECTURE.md) · [Experiments](notebooks/README.md) · [Validation results](results/README.md) · [Data](data/README.md) · [Model settings](checkpoints/README.md) · [Roadmap](reports/README.md)
 
-**Notebooks 01–10 are complete through development evaluation.** [Notebook 08](notebooks/08_SmogSense_Data_Enhancement.ipynb) built a separate 12-station dataset. [Notebook 09](notebooks/09-smogsense-patchtst.ipynb) tested whether observations from nearby stations improve forecasts. The temporal and spatial tests remain reserved.
+**Notebooks 01–11 are complete through development evaluation.** [Notebook 08](notebooks/08_SmogSense_Data_Enhancement.ipynb) built a separate 12-station dataset. [Notebook 09](notebooks/09-smogsense-patchtst.ipynb) tested whether observations from nearby stations improve forecasts. The temporal and spatial tests remain reserved.
+
+## Does joint training help?
+
+[Notebook 11](notebooks/11_SmogSense_Multitask.ipynb) compared joint training with three single-task models. On standard validation, joint training raised MAE from 16.53 to 17.13 µg/m³. It improved interval coverage from 59.96% to 65.51%, still below the 80% target. JEPA remains the leading V2 candidate for point forecasts by mean validation MAE.
+
+Only three standard validation observations reached 270 µg/m³. Across four winter folds, the warning-only model achieved higher mean F1 than the joint model (0.266 vs 0.241). [Full results and limitations](results/README.md#11-multi-task-learning)
 
 ## Does self-supervised pretraining help?
 
@@ -98,6 +104,6 @@ python -m pytest -q
 
 ## Next experiments
 
-Next, evaluate a **multi-task Transformer** on matched V2 samples. The [architecture plan](ARCHITECTURE.md#planned-comparisons) specifies what each would test. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
+Next, compare finalists on matched development samples, review interval calibration and freeze the [selection protocol](ARCHITECTURE.md#selection-protocol) before opening either holdout. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
 
 AI assistance supported coding, debugging and documentation. Saved experiment outputs provide the reported measurements.

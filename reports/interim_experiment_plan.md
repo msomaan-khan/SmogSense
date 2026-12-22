@@ -1,6 +1,6 @@
 # SmogSense interim architecture and experiment plan
 
-> **Progress update · 22 December 2026.** [08 and 09](../results/README.md#multi-station-experiments) have since completed development evaluation. The dated plan below records the interim stage. See the [current roadmap](README.md) for remaining experiments.
+> **Progress update · 22 December 2026.** [Notebooks 08–11](../results/README.md#multi-station-experiments) have since completed development evaluation. The dated plan below records the interim stage. See the [current roadmap](README.md) for remaining experiments.
 
 **CS 419 · DL-06 · 16 December 2026**  
 [Notebooks 01–07](../notebooks/README.md) are complete. All model scores below come from validation. The chronological test period remains reserved for final evaluation.

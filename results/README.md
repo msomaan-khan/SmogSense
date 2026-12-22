@@ -24,6 +24,36 @@ Distance weighting achieved mean reconstruction MAE of 9.76 µg/m³ with simulta
 
 Winter models used five epochs on expanding windows with seed 42. The recipe was chosen using later development data, so these are retrospective diagnostics. Standard validation and winter scores cannot be combined into a single ranking. Neither test split has been scored.
 
+### 11 Multi-task learning
+
+[Standard validation](11/standard_summary.csv) averages seeds 42, 123 and 2026. Each run covers the same 36,838 forecast records. [Paired seed differences](11/seed_deltas.csv) show how the changes vary across runs.
+
+| Metric | Single-task control | Joint |
+|---|---:|---:|
+| Point MAE (µg/m³) | 16.5270 | 17.1306 |
+| Point RMSE (µg/m³) | 23.5931 | 24.1181 |
+| P10–P90 coverage | 59.96% | 65.51% |
+| Mean width (µg/m³) | 34.06 | 41.81 |
+| Interval score (lower is better) | 88.58 | 87.41 |
+
+Joint training widened the intervals and reduced the interval score, but coverage remained 14.49 percentage points below nominal. Only three distinct station-hours qualified as extreme, so standard validation cannot establish warning reliability.
+
+[Winter validation](11/winter_macro.csv) gives equal weight to four walk-forward folds using seed 42. Each row compares the relevant single-task head with the joint model.
+
+| Metric | Single-task control | Joint |
+|---|---:|---:|
+| MAE (µg/m³) | 56.51 | 55.74 |
+| Recall | 39.26% | 32.32% |
+| F1 | 0.2659 | 0.2405 |
+| Average precision | 0.3378 | 0.3518 |
+| Interval coverage | 65.83% | 68.61% |
+
+The joint model ranked extreme observations slightly better by average precision. At the fixed 0.5 cutoff it missed more extremes on average by recall. F1 is averaged after computing it within each fold. Winter evidence covers one seed. Both holdouts remain reserved.
+
+[Fold differences](11/winter_deltas.csv) · [All 112 metric rows](11/all_metrics.csv) · [Settings](../checkpoints/multitask.json)
+
+![Single-task and joint validation comparisons](11/joint_comparison.png)
+
 ### 10 JEPA pretraining
 
 [Notebook 10](../notebooks/10_SmogSense_JEPA.ipynb) used 4,702 training windows and three seeds. The scratch controls reproduced the five-epoch P2 results from 09B. Each of six runs had 36,838 matched validation forecasts. Positive gains mean lower MAE after pretraining.
