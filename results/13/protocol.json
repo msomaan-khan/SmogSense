@@ -1,0 +1,35 @@
+{
+  "test_start": "2026-09-28 03:00:00+00:00",
+  "test_end": "2026-11-22 10:00:00+00:00",
+  "development": [
+    13182280,
+    13192746,
+    13183459,
+    14671504,
+    13154528,
+    14671511,
+    14671532,
+    14671488,
+    13137726,
+    14671549
+  ],
+  "held_out": [
+    13223107,
+    14671503
+  ],
+  "training_performed": false,
+  "threshold_tuning": false,
+  "validation_replay": true,
+  "forced_gaps": [
+    0,
+    6,
+    12,
+    24
+  ],
+  "block_hours": 72,
+  "bootstrap_draws": 2000,
+  "python": "3.13.16",
+  "numpy": "2.1.3",
+  "torch": "2.11.0+cu130",
+  "device": "cuda"
+}

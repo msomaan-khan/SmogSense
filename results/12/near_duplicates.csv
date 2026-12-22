@@ -1,0 +1,9 @@
+First,Second,Max_difference
+P2_Spatial Selected,P2_Spatial One,0.0
+10 Scratch,P2_Spatial Five,0.0
+11 Point,P2_Spatial Five,1.3986301240720422e-05
+11 Point,10 Scratch,1.3986301240720422e-05
+09 P1_Temporal P1G_RevIN_Dropout_1,P1_Temporal One,0.0
+09 P2_Spatial P1G_RevIN_Dropout_1,P2_Spatial One,0.0
+09 P2_Spatial P1G_RevIN_Dropout_1,P2_Spatial Selected,0.0
+09 P3_Recovery P1G_RevIN_Dropout_1,P3_Recovery One,0.0

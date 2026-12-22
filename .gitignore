@@ -239,3 +239,9 @@ results/*predictions*.csv
 
 results/**/*predictions*.csv
 results/**/*routing_distribution.csv
+
+# Private dashboard inputs
+/dashboard/data/
+/dashboard/weights/
+/dashboard/example.csv
+*.csv.gz

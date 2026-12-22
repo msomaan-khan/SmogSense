@@ -150,7 +150,43 @@ def check_multitask():
     print("Notebook 11 verified across 12 standard and 16 winter runs.")
 
 
+def check_final():
+    selected = config("selection.json")
+    rank = table("12/ranking.csv")
+    scores = table("12/seed_scores.csv")
+    check_grid(scores, ["Model", "Seed"],
+               [[r["Model"] for r in rank], list(map(str, selected["point_seeds"]))])
+    by_model = {}
+    for row in scores:
+        by_model.setdefault(row["Model"], []).append(float(row["MAE"]))
+    for row in rank:
+        if not isclose(mean(by_model[row["Model"]]), float(row["Mean_MAE"]), abs_tol=1e-7):
+            raise ValueError("Mean seed MAE mismatch")
+    if min(by_model, key=lambda model: mean(by_model[model])) != selected["point"]:
+        raise ValueError("Point model selection mismatch")
+    rows = table("13/test_metrics.csv")
+    splits = ["Temporal", "Spatial", "Spatial_future"]
+    check_grid(rows, ["Split", "Gap", "Horizon"],
+               [splits, ["0", "6", "12", "24"], ["0", "6", "12", "24"]])
+    for r in rows:
+        tp, fp, fn, tn = (int(r[k]) for k in ("TP", "FP", "FN", "TN"))
+        if tp + fp + fn + tn != int(r["N"]) or tp + fn != int(r["Extreme_records"]):
+            raise ValueError("Warning count mismatch")
+        if not isclose(2 * tp / (2 * tp + fp + fn), float(r["F1"])):
+            raise ValueError("F1 mismatch")
+        if r["Horizon"] == "0":
+            parts = [p for p in rows if p["Split"] == r["Split"] and
+                     p["Gap"] == r["Gap"] and p["Horizon"] != "0"]
+            if sum(int(p["N"]) for p in parts) != int(r["N"]):
+                raise ValueError("Pooled count mismatch")
+            mae = sum(float(p["MAE"]) * int(p["N"]) for p in parts) / int(r["N"])
+            if not isclose(mae, float(r["MAE"]), abs_tol=1e-6):
+                raise ValueError("Pooled error mismatch")
+    print("Frozen selection and 48 independent evaluation rows verified.")
+
+
 def main():
+    check_final()
     check_multitask()
     check_jepa()
     check_duration()

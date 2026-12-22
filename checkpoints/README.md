@@ -34,3 +34,7 @@ Check the private `SmogSense_10_JEPA_Final.zip` against `manifest10.json`. The [
 ## Notebook 11
 
 [Multi-task configuration](multitask.json) records the feature order, model dimensions, normalization, loss weights, thresholds and seeds. The private SmogSense_11_Multitask_Final.zip contains 28 checkpoints. Verify the files against manifest11.json before reuse. [Validation metrics](../results/11/all_metrics.csv) identify each run by fold, arm and seed. Horizon 0 pools the three forecast horizons.
+
+## Frozen V2 selection
+
+[selection.json](selection.json) records the model roles, thresholds, feature order, training statistics and interval adjustments. [Source checkpoint inventory](../results/12/checkpoint_index.csv) lists the comparison models as well as the seven selected weights. Notebook 13 uses the private SmogSense_12_Model_Selection_Final.zip with its manifest and inference module. The [dashboard](../dashboard/README.md#private-demo) uses the compact weights. No fitted weights are included in this repository.

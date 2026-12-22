@@ -13,6 +13,8 @@ The [station audit](../results/08/station_quality_summary.csv) counts 93,415 val
 | Temporal test | 10 | 1,328 | 13,280 |
 | Spatial holdout | 2 | 8,852 | 17,704 |
 
+[Notebook 13](../notebooks/13_SmogSense_Independent_Evaluation.ipynb) tested the ten development sites from 28 September 2026 03:00 through 22 November 2026 10:00 UTC. At unseen sites the model can use each site's local history. Only development sites supply neighbours. The final-period subset of the two new sites overlaps the full spatial test. [Target availability](../results/13/Temporal_availability.csv) counts forecast records per horizon.
+
 College Road and Honda Gateway are excluded from development, including neighbour inputs. Both are in the 15–20 km band, limiting geographic generalization. Fit scalers inside each training period. Keep original missing targets masked. Inverse-distance estimates required at least three other reporting stations. The assumed one-hour delay has not been verified against receipt times.
 
 The training P90 was 262 µg/m³. We retained 270 for continuity with V1. See [threshold counts](../results/08/extreme_sample_availability.csv) and [Kaggle V2](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-lahore-multi-station-dataset-v2). Access may require permission. Keep raw data and individual predictions private pending redistribution review.

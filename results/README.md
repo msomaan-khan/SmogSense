@@ -1,6 +1,34 @@
-# Validation results
+# SmogSense results
 
-All results through Notebook 07 use validation data. The test period is reserved. MAE, RMSE and interval width are in µg/m³. Precision, recall and F1 in the CSVs are fractions. PICP is prediction interval coverage in percent.
+All results through Notebook 07 use validation data. The V1 test period remains separate. Notebook 13 reports V2 holdout results. MAE, RMSE and interval width are in µg/m³. Precision, recall and F1 in the CSVs are fractions. PICP is prediction interval coverage in percent.
+
+## Independent evaluation
+
+[Notebook 13](../notebooks/13_SmogSense_Independent_Evaluation.ipynb) verified [validation replay](13/validation_replay.csv) before scoring the [frozen system](../checkpoints/selection.json). The temporal test covers 28 September through 22 November 2026. Spatial transfer uses local history from College Road and Honda Gateway, with neighbours restricted to development sites.
+
+| Group | MAE | RMSE | Bias | Recall | F1 | Coverage | MAE at 24 h outage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Temporal | 37.27 | 53.69 | −11.64 | 76.58% | 0.240 | 70.46% | 44.88 |
+| Spatial | 27.75 | 42.40 | −2.83 | 90.04% | 0.485 | 81.05% | 32.72 |
+| Spatial, later dates | 36.93 | 52.87 | −13.04 | 76.12% | 0.231 | 69.28% | 44.49 |
+
+The first six metrics retain natural gaps. The last column hides the trailing 24 hours of local observations. Temporal interval coverage fell to 56.10% at that gap. Negative bias means concentrations were underestimated. Of 2,139 temporal extreme forecast records, 501 were missed. The warning rule also generated 9,896 false alarms. Counts can repeat one observation across horizons.
+
+[Full metrics](13/test_metrics.csv) use horizon 0 for pooled results. [Paired intervals](13/paired_intervals.csv) use 2,000 circular bootstrap samples of 72-hour blocks. Both reference comparisons favour the selected system in each group. The later spatial group is contained in the full spatial group. Two sites provide limited evidence for geographic transfer.
+
+[Protocol](13/protocol.json) · [Stations](13/station_metrics.csv) · [Natural gaps](13/natural_missingness.csv) · [Temporal availability](13/Temporal_availability.csv) · [Spatial availability](13/Spatial_availability.csv)
+
+![Independent evaluation by horizon and outage](13/independent_evaluation.png)
+
+## Model selection
+
+[Notebook 12](../notebooks/12_SmogSense_Final_Model_Selection.ipynb) matched 36,838 validation records. JEPA achieved the lowest [mean seed MAE](12/ranking.csv) at 16.3847. Averaging the three forecasts produced [ensemble MAE](12/ensemble_scores.csv) of 16.2546 versus 16.3822 for the scratch control. The [72-hour paired interval](12/paired_bootstrap.csv) for the difference was −0.404 to +0.145 µg/m³. This leaves the benefit of pretraining uncertain. [Near-duplicate schedules](12/near_duplicates.csv) are repeated evidence.
+
+Winter folds 1–2 selected the joint warning score cutoff of 0.20. [Later winter folds](12/winter_later_folds.csv) showed low precision. The adjusted interval-only ensemble had the lowest average interval score in the [later validation comparison](12/interval_check.csv), with mean coverage of 72.25% versus 80% nominal. [Latency](12/latency.csv) measures individual networks on CUDA and excludes preprocessing.
+
+[Validation outages](12/stress.csv) · [Seed scores](12/seed_scores.csv) · [Subgroups](12/subgroups.csv) · [Replay](12/replay_audit.csv)
+
+![Model selection and winter diagnostics](12/selection.png)
 
 ## Multi-station experiments
 
@@ -48,7 +76,7 @@ Joint training widened the intervals and reduced the interval score, but coverag
 | Average precision | 0.3378 | 0.3518 |
 | Interval coverage | 65.83% | 68.61% |
 
-The joint model ranked extreme observations slightly better by average precision. At the fixed 0.5 cutoff it missed more extremes on average by recall. F1 is averaged after computing it within each fold. Winter evidence covers one seed. Both holdouts remain reserved.
+The joint model ranked extreme observations slightly better by average precision. At the fixed 0.5 cutoff it missed more extremes on average by recall. F1 is averaged after computing it within each fold. Winter evidence covers one seed. Notebook 11 excluded both holdouts.
 
 [Fold differences](11/winter_deltas.csv) · [All 112 metric rows](11/all_metrics.csv) · [Settings](../checkpoints/multitask.json)
 

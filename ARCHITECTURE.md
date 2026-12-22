@@ -1,5 +1,25 @@
 # SmogSense architecture
 
+## Frozen V2 system
+
+[Notebook 12](notebooks/12_SmogSense_Final_Model_Selection.ipynb) selected separate models for three tasks. The same 72 hours of 12-channel station history feed all seven networks. Each produces outputs for 6, 12 and 24 hours.
+
+```mermaid
+flowchart TD
+    A["Local history, masks and calendar"] --> C["Spatial PatchTST inputs"]
+    B["Development neighbours delayed one hour"] --> C
+    C --> D["3 JEPA point models"]
+    C --> E["Joint warning model · seed 42"]
+    C --> F["3 quantile models"]
+    D --> G["Mean PM2.5 forecast"]
+    E --> H["Warning score ≥ 0.20"]
+    F --> I["Mean endpoints with horizon corrections"]
+```
+
+The warning head targets concentrations ≥ 270 µg/m³. Its weighted sigmoid score is not a calibrated probability. The interval head estimates a separate distribution, so its bounds need not contain the point estimate. The dashboard suppresses outputs after more than 24 missing local hours. Evaluation retains all eligible target records.
+
+[Selection settings](checkpoints/selection.json) · [Independent evaluation](results/README.md#independent-evaluation) · [Dashboard](dashboard/README.md)
+
 ## Dataset V1 · Hybrid validation system
 
 [Notebook 07](notebooks/07_SmogSense_Uncertainty.ipynb) runs the policy below for each seed independently. The router selects the point estimate. The quantile model supplies the interval and alert for every eligible forecast.
@@ -52,7 +72,7 @@ flowchart TD
  G --> H["Three point forecasts rescaled to µg/m³"]
 ```
 
-P2 adds the neighbour estimate, availability, neighbour fraction and missing duration. P3 substitutes the estimate at missing local inputs and retains the missing flag. RevIN computes local statistics only from observed history. Calendar features keep their original encoding. Missing targets contribute no loss. The V2 warning applies the threshold to point forecasts directly.
+P2 adds the neighbour estimate, availability, neighbour fraction and missing duration. P3 substitutes the estimate at missing local inputs and retains the missing flag. RevIN computes local statistics only from observed history. Calendar features keep their original encoding. Missing targets contribute no loss. Notebook 09 applied the threshold to point forecasts. The frozen system uses a separate warning head.
 
 The selected P1G configuration uses 12-hour patches at stride 6, 64 embedding dimensions, four heads, dropout 0.2 and masked Huber loss. [Run settings](checkpoints/patchtst_v2.json) distinguish standard validation from exploratory winter folds.
 
@@ -88,7 +108,6 @@ Each single-task control trains one objective. All four models use five epochs. 
 
 ## Selection protocol
 
-- Reuse issue-time features, original observed targets, chronological splits and the 270 µg/m³ threshold. Exclude archived future weather. Match origin and target timestamps within each horizon before ranking.
-- Report forecast errors, extreme MAE, precision, recall, F1 and alert counts. For interval models include coverage, width and interval score. Separate naturally observed gaps from controlled 0/6/12/24-hour simulations.
-- Compare seed variability and inference cost. Select point forecasts and warnings separately where justified. Keep the current system if new candidates offer no useful improvement.
-- Freeze preprocessing, checkpoints, ensemble weights, warning thresholds and outage rules before opening test results. Document coverage, abstentions, seasonal failures and limitations in the final report.
+Rank families by mean seed MAE over matched validation targets. Average predictions from the winning family separately. Notebook 12 used winter folds 1–2 to select the warning rule and folds 3–4 to assess it. It estimated interval corrections from the first 28 days of validation targets and compared adjusted interval scores on later origins.
+
+Notebook 13 restored all seven networks and checked validation replay before opening the independent splits. It compared the frozen system against persistence and a trailing mean. The later-date sample at unseen sites overlaps the full spatial group. Any new model selection requires fresh evaluation data.

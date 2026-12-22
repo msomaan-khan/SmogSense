@@ -16,6 +16,8 @@ Start each notebook in a fresh working directory. The links below point to execu
 | [09B · Training duration](09B_SmogSense_Extended.ipynb) | Use the same extracted V2 dataset and GPU. No 09 weights required. Run all 13 cells and retain `SmogSense_09B_Extended_Final.zip` privately. |
 | [10 · JEPA](10_SmogSense_JEPA.ipynb) | Attach extracted V2 and enable a GPU. Run all 14 code cells. No 09B weights or secrets are required. Keep `SmogSense_10_JEPA_Final.zip` private. |
 | [11 · Multi-task learning](11_SmogSense_Multitask.ipynb) | Compares three single-task controls with joint learning on V2 across 12 standard and 16 winter runs. [Results](../results/11/all_metrics.csv) |
+| [12 · Model selection](12_SmogSense_Final_Model_Selection.ipynb) | Combine exports from 08, 09, 09B, 10 and 11. Compare matched forecasts, check replay and freeze seven weights. [Selection](../results/12/ranking.csv) |
+| [13 · Independent evaluation](13_SmogSense_Independent_Evaluation.ipynb) | Use the original 08 and frozen 12 exports. Check replay before evaluating the two holdouts. [Test results](../results/13/test_metrics.csv) |
 
 ## Running 08 and 09
 
@@ -30,4 +32,4 @@ Extract the 06 archive so that `checkpoints/` and `results/` sit directly under 
 
 Keep the scaler and all seed-specific configurations with the private weights. Use the [checkpoint inventory](../checkpoints/README.md) to distinguish 06's E8 fallback from the 07 quantile fallback. The [validation guide](../results/README.md) explains the different sample counts.
 
-Remaining comparisons are specified in the [architecture plan](../ARCHITECTURE.md#planned-comparisons).
+The [dashboard](../dashboard/README.md) uses Notebook 13 aggregates in public mode. The private demo adds replay and frozen inference.

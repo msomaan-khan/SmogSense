@@ -5,9 +5,38 @@
 NUST SEECS · CS-419 Deep Learning · DL-06  
 Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
-[Architecture](ARCHITECTURE.md) · [Experiments](notebooks/README.md) · [Validation results](results/README.md) · [Data](data/README.md) · [Model settings](checkpoints/README.md) · [Roadmap](reports/README.md)
+[Architecture](ARCHITECTURE.md) · [Experiments](notebooks/README.md) · [Results](results/README.md) · [Data](data/README.md) · [Model settings](checkpoints/README.md) · [Roadmap](reports/README.md)
 
-**Notebooks 01–11 are complete through development evaluation.** [Notebook 08](notebooks/08_SmogSense_Data_Enhancement.ipynb) built a separate 12-station dataset. [Notebook 09](notebooks/09-smogsense-patchtst.ipynb) tested whether observations from nearby stations improve forecasts. The temporal and spatial tests remain reserved.
+**Independent testing is complete.** [Notebook 12](notebooks/12_SmogSense_Final_Model_Selection.ipynb) froze the forecasting, warning and interval models. [Notebook 13](notebooks/13_SmogSense_Independent_Evaluation.ipynb) tested them on later dates and two previously unseen stations.
+
+## Final results
+
+| Test group | Forecast records | Model MAE | 24 h mean MAE | Precision | Recall | Interval coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| Later dates, 10 development stations | 33,533 | 37.27 | 49.08 | 14.20% | 76.58% | 70.46% |
+| Two unseen stations, full history | 47,897 | 27.75 | 37.40 | 33.14% | 90.04% | 81.05% |
+| Two unseen stations, later dates | 6,777 | 36.93 | 49.33 | 13.59% | 76.12% | 69.28% |
+
+The three-seed JEPA ensemble reduced temporal MAE by 11.80 µg/m³ versus the trailing 24-hour mean. The paired 95% block bootstrap interval for the reduction was 8.12–15.70 µg/m³. The last row is part of the second. All rows retain natural gaps and pool the three horizons.
+
+**Warning limitation.** The temporal test recorded 9,896 false alarms and 1,638 correct alerts. The nominal 80% intervals also fell short on later dates. This research prototype is unsuitable for public health alerts.
+
+[Detailed test results](results/README.md#independent-evaluation) · [Frozen settings](checkpoints/selection.json) · [Dashboard guide](dashboard/README.md)
+
+![Independent forecast errors, outage effects, warning recall and interval coverage](results/13/independent_evaluation.png)
+
+## Run the dashboard locally
+
+From the repository root, use a Python 3.12 virtual environment.
+
+```bash
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1
+```
+
+The public view runs on aggregate results. Historical replay and CPU inference require the [private demo files](dashboard/README.md#private-demo). There is no live sensor feed.
+
+## Development experiments
 
 ## Does joint training help?
 
@@ -30,7 +59,7 @@ Pretraining reduced mean MAE by **0.1423 µg/m³ (0.86%)**. It helped seeds 42 a
 
 ## How much training helped?
 
-[Notebook 09B](notebooks/09B_SmogSense_Extended.ipynb) compared one epoch, five epochs and a duration selected separately for each model and seed. **P2 Spatial at five epochs had the lowest mean validation MAE (16.5270 µg/m³) and RMSE (23.5931 µg/m³).** Its MAE fell 1.40% versus one epoch, improving at all three seeds. The five-epoch run was a planned comparison. Internal tuning chose one epoch for P2 each time.
+[Notebook 09B](notebooks/09B_SmogSense_Extended.ipynb) compared one epoch, five epochs and a duration selected separately for each model and seed. **Among the Notebook 09B schedules, P2 Spatial at five epochs had the lowest mean validation MAE (16.5270 µg/m³) and RMSE (23.5931 µg/m³).** Its MAE fell 1.40% versus one epoch, improving at all three seeds. The five-epoch run was a planned comparison. Internal tuning chose one epoch for P2 each time.
 
 | Validation MAE (µg/m³) | One epoch | Five epochs | Internally selected |
 |---|---:|---:|---:|
@@ -94,7 +123,7 @@ For V1 we aligned hourly [OpenAQ](https://openaq.org/) observations from the US 
 
 1. Review [station coverage, attribution and private inputs](data/README.md). Historical observations represent a single site. Reporting delays are uncertain, and the weather comparison is retrospective.
 2. Follow the [Kaggle run order](notebooks/README.md) and [checkpoint guide](checkpoints/README.md). Keep private datasets, weights and timestamped predictions outside Git.
-3. From the repository root, run the aggregate validation check with Python 3.10+ or install dependencies in a virtual environment for the full unit tests.
+3. From the repository root, run the aggregate validation and test checks with Python 3.10+ or install dependencies in a virtual environment for the full unit tests.
 
 ```bash
 python scripts/check_results.py
@@ -102,8 +131,8 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-## Next experiments
+## Remaining work
 
-Next, compare finalists on matched development samples, review interval calibration and freeze the [selection protocol](ARCHITECTURE.md#selection-protocol) before opening either holdout. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
+Verify the launcher on the presentation laptop, complete the report and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
 
 AI assistance supported coding, debugging and documentation. Saved experiment outputs provide the reported measurements.
