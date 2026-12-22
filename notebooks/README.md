@@ -13,13 +13,14 @@ Start each notebook in a fresh working directory. The links below point to execu
 | [07 · Uncertainty](07_SmogSense_Uncertainty.ipynb) | Attach [06 results](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-optimization-results). Train quantile models, validate warnings, evaluate the hybrid and export `SmogSense_07_Quantile_Hybrid_Final.zip`. |
 | [08 · Data enhancement](08_SmogSense_Data_Enhancement.ipynb) | Audit V1, build V2 from OpenAQ and export `SmogSense_08_Data_Enhancement_Final.zip`. |
 | [09 · PatchTST](09-smogsense-patchtst.ipynb) | Attach [Dataset V2](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-lahore-multi-station-dataset-v2). Compare temporal, spatial and recovery features. Export `SmogSense_09_PatchTST_Final.zip`. |
+| [09B · Training duration](09B_SmogSense_Extended.ipynb) | Use the same extracted V2 dataset and GPU. No 09 weights required. Run all 13 cells and retain `SmogSense_09B_Extended_Final.zip` privately. |
 
 ## Running 08 and 09
 
 - **08** needs the original Lahore data, internet and an OpenAQ API key in Kaggle Secrets for live collection. Use the frozen V2 release to reproduce 09 because station feeds change.
 - **09** needs one extracted V2 input with its manifest and original subfolders. Run all 20 code cells on a GPU. The V1 archives and API key are unnecessary. For recovery attach one trusted 09 backup with matching settings. Cell 1 copies missing checkpoint files. A saved notebook alone contains no fitted weights.
 - Cells 1–10 establish baselines. Cells 11–15 tune within training. Cells 16–17 run the nine standard and twelve winter fits. Cells 18–20 report results and verify the export. Keep the final ZIP privately and preserve the executed notebook.
-- One epoch in Cell 16 follows the selected temporal recipe. Five epochs in Cell 17 are fixed. Longer architecture-specific runs are pending.
+- One epoch in Cell 16 follows the selected temporal recipe. Five epochs in Cell 17 are fixed. 09B compares both budgets with internally selected schedules on standard validation.
 
 ## Before running 07
 

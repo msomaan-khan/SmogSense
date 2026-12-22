@@ -24,6 +24,18 @@ Distance weighting achieved mean reconstruction MAE of 9.76 µg/m³ with simulta
 
 Winter models used five epochs on expanding windows with seed 42. The recipe was chosen using later development data, so these are retrospective diagnostics. Standard validation and winter scores cannot be combined into a single ranking. Neither test split has been scored.
 
+### 09B training duration
+
+[Notebook 09B](../notebooks/09B_SmogSense_Extended.ipynb) held the P1G settings fixed and varied the number of epochs. Each of nine [tuning runs](09B/tuning.csv) used the last 28 days of training for early stopping. The selected schedules were replayed on full training data. Seven selected schedules matched the one-epoch control, giving 20 unique refits across 27 comparisons.
+
+![MAE and internally selected epochs for each feature set and seed](09B/duration.png)
+
+P2 improved from 16.7625 to 16.5270 MAE with five epochs. The [paired gains](09B/paired_mae.csv) were 0.75%, 1.86% and 1.60% for seeds 42, 123 and 2026. P1 and P3 had slightly higher mean errors after five epochs. The internal period contained no extreme targets and the standard validation period had just three. This experiment does not establish winter warning performance. The five-epoch P2 result is a candidate for future comparisons on V2. Test evaluation remains deferred.
+
+[Aggregate scores](09B/summary.csv) · [Matched runs](09B/matched_runs.csv) · [Horizon errors](09B/horizons.csv) · [One-epoch reproduction](09B/reproduction.csv)
+
+The tables use the private 09B final export. Standard deviations are across three seeds. Each run uses the same 36,838 forecast records. The one-epoch MAEs reproduce Notebook 09 within rounding precision.
+
 ## Dataset V1 · Historical results
 
 ## Natural sensor gaps

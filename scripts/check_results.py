@@ -72,7 +72,40 @@ def check_v2():
     print("V2 coverage, selection, standard averages and winter grids verified.")
 
 
+def check_duration():
+    from statistics import stdev
+    axes = [list(config("patchtst_v2.json")["features"]), ["42", "123", "2026"]]
+    keys = ["Experiment", "Seed"]
+    arms = ["One", "Five", "Selected"]
+    runs = table("09B/matched_runs.csv")
+    scores = table("09B/summary.csv")
+    check_grid(runs, keys + ["Arm"], axes + [arms])
+    check_grid(table("09B/tuning.csv"), keys, axes)
+    check_grid(table("09B/horizons.csv"), keys + ["Arm", "Horizon"], axes + [arms, ["6", "12", "24"]])
+    check_grid(scores, ["Experiment", "Arm"], [axes[0], arms])
+    schedules = config("patchtst_09B_schedules.json")
+    old = {(r["Experiment"], r["Seed"]): float(r["MAE"]) for r in table("09/standard_runs.csv")}
+    if len({r["Checkpoint"] for r in runs}) != 20:
+        raise ValueError("Unexpected number of refits")
+    for r in runs:
+        key = r["Experiment"], r["Seed"]
+        epochs = {"One": 1, "Five": 5, "Selected": len(schedules["_".join(key)])}
+        if int(r["Epochs"]) != epochs[r["Arm"]] or int(r["Samples"]) != 36838:
+            raise ValueError("Duration or sample count mismatch")
+        if r["Arm"] == "One" and abs(float(r["MAE"]) - old[key]) > 0.000051:
+            raise ValueError("One-epoch reproduction mismatch")
+    for s in scores:
+        group = [r for r in runs if all(r[k] == s[k] for k in ("Experiment", "Arm"))]
+        for metric in ("MAE", "RMSE", "Bias"):
+            values = [float(r[metric]) for r in group]
+            for suffix, fn in [("_mean", mean), ("_std", stdev)]:
+                if not isclose(fn(values), float(s[metric + suffix]), abs_tol=1e-8):
+                    raise ValueError("Duration summary mismatch")
+    print("09B schedules, reproduction and aggregate metrics verified.")
+
+
 def main():
+    check_duration()
     check_v2()
     policy = config("smogsense_hybrid_config.json")
     weights = config("ensemble_config.json")["E12E_Triple"]

@@ -7,7 +7,19 @@ Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
 [Architecture](ARCHITECTURE.md) · [Experiments](notebooks/README.md) · [Validation results](results/README.md) · [Data](data/README.md) · [Model settings](checkpoints/README.md) · [Roadmap](reports/README.md)
 
-**Notebooks 01–09 are complete through development evaluation.** [Notebook 08](notebooks/08_SmogSense_Data_Enhancement.ipynb) built a separate 12-station dataset. [Notebook 09](notebooks/09-smogsense-patchtst.ipynb) tested whether observations from nearby stations improve forecasts. The temporal and spatial tests remain reserved.
+**Notebooks 01–09B are complete through development evaluation.** [Notebook 08](notebooks/08_SmogSense_Data_Enhancement.ipynb) built a separate 12-station dataset. [Notebook 09](notebooks/09-smogsense-patchtst.ipynb) tested whether observations from nearby stations improve forecasts. The temporal and spatial tests remain reserved.
+
+## How much training helped?
+
+[Notebook 09B](notebooks/09B_SmogSense_Extended.ipynb) compared one epoch, five epochs and a duration selected separately for each model and seed. **P2 Spatial at five epochs had the lowest mean validation MAE (16.5270 µg/m³) and RMSE (23.5931 µg/m³).** Its MAE fell 1.40% versus one epoch, improving at all three seeds. The five-epoch run was a planned comparison. Internal tuning chose one epoch for P2 each time.
+
+| Validation MAE (µg/m³) | One epoch | Five epochs | Internally selected |
+|---|---:|---:|---:|
+| P1 Temporal | 17.0732 | 17.1291 | 17.0617 |
+| P2 Spatial | 16.7625 | **16.5270** | 16.7625 |
+| P3 Recovery | 17.0123 | 17.0626 | 17.2960 |
+
+[Training duration results](results/README.md#09b-training-duration) · [Per-seed comparisons](results/09B/paired_mae.csv)
 
 ## Multi-station forecasting · Dataset V2
 
@@ -73,6 +85,6 @@ python -m pytest -q
 
 ## Next experiments
 
-Next, compare longer training budgets for P1–P3, then evaluate **time-series JEPA** and a **multi-task Transformer** on matched V2 samples. The [architecture plan](ARCHITECTURE.md#planned-comparisons) specifies what each would test. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
+Next, evaluate **time-series JEPA** and a **multi-task Transformer** on matched V2 samples. The [architecture plan](ARCHITECTURE.md#planned-comparisons) specifies what each would test. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
 
 AI assistance supported coding, debugging and documentation. Saved experiment outputs provide the reported measurements.

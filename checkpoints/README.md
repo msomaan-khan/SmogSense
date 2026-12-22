@@ -22,3 +22,7 @@ Use the private 07 final archive with its own `artifact_manifest.csv`. Verify ea
 - Quantile weights are `quantile_transformer_best.pt`, `quantile_seed_123_best.pt` and `quantile_seed_2026_best.pt`. Use `quantile_config.json` for seed 42 and the corresponding seed-specific JSON for each other run.
 - Use `pm25_scaler.joblib` fitted on observed training values. Restore the exact feature order from the model configuration. Follow Notebook 07 for model definitions, clipping, inverse transformation, routing and alert calculation.
 - The metrics in the warning configuration describe weight selection on seed 42. See the [results guide](../results/README.md) for three-seed evaluation.
+
+## Notebook 09B
+
+Use the private `SmogSense_09B_Extended_Final.zip` and verify `manifest09B.json`. Map each [comparison](../results/09B/matched_runs.csv) to its checkpoint by filename. The [selected schedules](patchtst_09B_schedules.json) give one learning rate per epoch. One and Five use a constant 0.0003. Rebuild with `factory09b` using the checkpoint feature set, model configuration and seed. Shared filenames indicate reused fits.
