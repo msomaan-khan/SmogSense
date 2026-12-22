@@ -43,7 +43,37 @@ def check_means(rows, summary, keys, metrics):
         raise ValueError(f"Missing summaries for {list(groups)}")
 
 
+def check_v2():
+    stations = table("08/station_quality_summary.csv")
+    if (len({r["Sensor_ID"] for r in stations}),
+        sum(int(r["Valid_Hours"]) for r in stations),
+        sum(int(r["Expected_Hours"]) for r in stations)) != (12, 93415, 106224):
+        raise ValueError("Unexpected V2 coverage")
+    cfg = config("patchtst_v2.json")
+    trials = table("09/tuning.csv")
+    best = min(trials, key=lambda r: float(r["MAE"]))
+    if len(trials) != 11 or best["Recipe"] != cfg["recipe"] or int(best["Best_Epoch"]) != cfg["standard"]["epochs"]:
+        raise ValueError("Inconsistent PatchTST selection")
+    features = list(cfg["features"])
+    seeds = list(map(str, cfg["standard"]["seeds"]))
+    runs = table("09/standard_runs.csv")
+    summary = table("09/stability.csv")
+    check_grid(runs, ["Experiment", "Seed"], [features, seeds])
+    check_grid(summary, ["Experiment"], [features])
+    for row in summary:
+        for metric in ("MAE", "RMSE"):
+            values = [float(r[metric]) for r in runs if r["Experiment"] == row["Experiment"]]
+            # The notebook prints individual runs and means to four decimals.
+            if not isclose(mean(values), float(row[metric]), abs_tol=0.000101):
+                raise ValueError(f"Mismatch in {row['Experiment']} {metric}")
+    folds = [f"Fold_{i+1}" for i in range(cfg["winter"]["folds"])]
+    check_grid(table("09/winter_folds.csv"), ["Experiment", "Fold"], [features, folds])
+    check_grid(table("09/winter_pooled.csv"), ["Experiment"], [features])
+    print("V2 coverage, selection, standard averages and winter grids verified.")
+
+
 def main():
+    check_v2()
     policy = config("smogsense_hybrid_config.json")
     weights = config("ensemble_config.json")["E12E_Triple"]
     if weights != policy["ensemble_weights"] or not isclose(sum(weights.values()), 1):

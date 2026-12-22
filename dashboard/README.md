@@ -8,3 +8,7 @@ The Streamlit prototype is pending. The executed [hybrid notebook](../notebooks/
 - Check predictions against the frozen model on unseen examples. Report inference latency, model version and data freshness. Label retrospective replay explicitly.
 
 [Current routing and warning rules](../ARCHITECTURE.md) · [Validation results](../results/README.md)
+
+## V2 prototype requirements
+
+Display the station, issue time, horizon, last local observation and available neighbour count. Label the one-hour delay as simulated. The [PatchTST comparison](../results/README.md#multi-station-experiments) supports separate selectors for point error and winter warning performance. Only the V1 quantile model supplies prediction intervals. Keep the two dataset versions visible and report unavailable inputs explicitly.

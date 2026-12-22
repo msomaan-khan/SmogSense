@@ -1,0 +1,3 @@
+Split,Rows,Stations,Valid_Targets,Missing_Targets,Duplicate_Records,Original_Targets_Preserved
+Training,61960,10,53593,8367,0,True
+Validation,13280,10,12402,878,0,True

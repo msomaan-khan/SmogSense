@@ -1,0 +1,11 @@
+Model,MAE,RMSE,Bias
+P2_Spatial_mean,16.7625,23.8113,-0.3416
+P1_PatchTST,16.8850,24.5773,-4.0294
+P3_Recovery_mean,17.0123,23.9584,1.1900
+P1_Temporal_mean,17.0732,24.1289,0.2496
+Moving_Average_24h,17.6392,25.3326,-0.1729
+Seasonal_Persistence,18.8260,28.1085,-0.2099
+Moving_Average_12h,19.4878,27.4769,-0.1378
+Moving_Average_6h,20.3231,28.7043,-0.1454
+Persistence,20.4708,29.5631,-0.1736
+Ridge_Regression,21.2097,27.1724,13.5801

@@ -7,9 +7,29 @@ Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
 [Architecture](ARCHITECTURE.md) · [Experiments](notebooks/README.md) · [Validation results](results/README.md) · [Data](data/README.md) · [Model settings](checkpoints/README.md) · [Roadmap](reports/README.md)
 
-**Notebooks 01–07 are complete.** The current hybrid combines a point forecast with quantile intervals and extreme pollution warnings. We used validation data for model and warning selection. The chronological test split remains reserved for the final comparison.
+**Notebooks 01–09 are complete through development evaluation.** [Notebook 08](notebooks/08_SmogSense_Data_Enhancement.ipynb) built a separate 12-station dataset. [Notebook 09](notebooks/09-smogsense-patchtst.ipynb) tested whether observations from nearby stations improve forecasts. The temporal and spatial tests remain reserved.
 
-## What changed with the hybrid?
+## Multi-station forecasting · Dataset V2
+
+We trained on ten Lahore stations and held out College Road and Honda Gateway. Each model saw 72 hours of history. The spatial models used neighbours with a simulated one-hour reporting delay.
+
+| PatchTST inputs | Validation MAE ± seed SD | Validation RMSE | Winter recall | Winter F1 |
+|---|---:|---:|---:|---:|
+| P1 · Local history | 17.0732 ± 0.5997 | 24.1289 | 53.07% | 0.4970 |
+| P2 · Local and neighbouring readings | **16.7625 ± 0.4476** | **23.8113** | 51.92% | 0.4943 |
+| P3 · Spatial recovery for gaps | 17.0123 ± 0.6583 | 23.9584 | **56.44%** | **0.5127** |
+
+**P2 reduced mean MAE by 1.82% relative to P1** and beat P1 at each seed. Standard validation used one epoch per run, three seeds and 36,838 matched predictions per run. Error units are µg/m³. Only three observed validation values reached 270 µg/m³, so the warning columns come from a separate four-fold winter analysis with seed 42. P3 caught more extremes but generated 262 more false alarms than P2.
+
+[Results and limitations](results/README.md#multi-station-experiments) · [Kaggle V2 input](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-lahore-multi-station-dataset-v2) · [Run instructions](notebooks/README.md#running-08-and-09)
+
+![Validation error by horizon and station, winter extreme errors and a six-hour failure case](results/09/patchtst_comparison.png)
+
+## Single-station forecasting · Dataset V1
+
+Notebooks 01–07 use an earlier period and a different station. Their error values cannot establish whether PatchTST outperforms the hybrid. The hybrid supplies prediction intervals and warnings. The V2 models currently forecast point values.
+
+### What changed with the hybrid?
 
 On eligible validation windows with naturally occurring gaps, the hybrid caught **87.18% of extreme forecast targets**. Compared with warning directly from E12E, it missed about 763 fewer targets per seed and produced about 1,128 additional false alarms. The point forecasts had nearly identical MAE.
 
@@ -23,7 +43,7 @@ On eligible validation windows with naturally occurring gaps, the hybrid caught 
 
 ![Natural validation errors by horizon and outage duration, warning scores and counts](results/07/final_hybrid_comparison.png)
 
-## How a forecast works
+### How the V1 router works
 
 We use 72 hours of PM2.5 history and local calendar features. Models trained with a missingness indicator also receive a flag for each missing reading. We count consecutive missing readings at the end of the input window.
 
@@ -39,7 +59,7 @@ For eligible windows, the Quantile Transformer provides a nominal 80% interval f
 
 ## Reproduce the experiments
 
-We aligned hourly [OpenAQ](https://openaq.org/) observations from the US Diplomatic Post Lahore station with [Open-Meteo](https://open-meteo.com/) weather. Of 50,703 hours from May 2019 to March 2025, 37,468 had valid PM2.5 readings (73.90%). The chronological splits contain 35,492 training, 7,605 validation and 7,606 test hours.
+For V1 we aligned hourly [OpenAQ](https://openaq.org/) observations from the US Diplomatic Post Lahore station with [Open-Meteo](https://open-meteo.com/) weather. Of 50,703 hours from May 2019 to March 2025, 37,468 had valid PM2.5 readings (73.90%). The chronological splits contain 35,492 training, 7,605 validation and 7,606 test hours.
 
 1. Review [station coverage, attribution and private inputs](data/README.md). Historical observations represent a single site. Reporting delays are uncertain, and the weather comparison is retrospective.
 2. Follow the [Kaggle run order](notebooks/README.md) and [checkpoint guide](checkpoints/README.md). Keep private datasets, weights and timestamped predictions outside Git.
@@ -53,6 +73,6 @@ python -m pytest -q
 
 ## Next experiments
 
-We plan to compare **PatchTST**, **time-series JEPA** and a **multi-task Transformer** against the current hybrid before freezing model choices. The [architecture plan](ARCHITECTURE.md#planned-comparisons) specifies what each would test. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
+Next, compare longer training budgets for P1–P3, then evaluate **time-series JEPA** and a **multi-task Transformer** on matched V2 samples. The [architecture plan](ARCHITECTURE.md#planned-comparisons) specifies what each would test. Final testing, the [dashboard](dashboard/README.md), continued [local observation logging](data/observation_log.csv) and the final submission remain open.
 
 AI assistance supported coding, debugging and documentation. Saved experiment outputs provide the reported measurements.

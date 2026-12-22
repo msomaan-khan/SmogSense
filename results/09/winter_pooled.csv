@@ -1,0 +1,4 @@
+Experiment,MAE,Extreme_MAE,Extreme_Samples,Precision,Recall,F1,False_Alarms
+P1_Temporal,56.8921,93.3412,4688,0.4673,0.5307,0.4970,2836
+P2_Spatial,56.4309,94.5941,4688,0.4717,0.5192,0.4943,2726
+P3_Recovery,57.0998,92.9101,4688,0.4696,0.5644,0.5127,2988

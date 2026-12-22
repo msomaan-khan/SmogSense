@@ -1,0 +1,52 @@
+{
+  "source": "notebooks/09-smogsense-patchtst.ipynb",
+  "dataset": "V2",
+  "recipe": "P1G_RevIN_Dropout",
+  "sequence_hours": 72,
+  "horizons": [
+    6,
+    12,
+    24
+  ],
+  "features": {
+    "P1_Temporal": 8,
+    "P2_Spatial": 12,
+    "P3_Recovery": 11
+  },
+  "patch_len": 12,
+  "stride": 6,
+  "d_model": 64,
+  "n_heads": 4,
+  "num_layers": 2,
+  "ff_dim": 128,
+  "fusion_dim": 64,
+  "dropout": 0.2,
+  "normalization": "mask-aware RevIN",
+  "min_observations": 6,
+  "min_std": 0.05,
+  "eps": 0.00001,
+  "loss": "masked_huber",
+  "huber_delta": 1,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "batch_size": 64,
+  "threshold_ug_m3": 270,
+  "standard": {
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "epochs": 1
+  },
+  "winter": {
+    "folds": 4,
+    "seeds": [
+      42
+    ],
+    "epochs": 5
+  },
+  "temporal_test_evaluated": false,
+  "spatial_holdout_evaluated": false
+}

@@ -9,6 +9,10 @@ This directory publishes settings. Run the [notebooks](../notebooks/README.md) o
 | 06 | [11 training configurations](optimization_configs.json) collected from seed 42 JSON files, [ensembles](ensemble_config.json), [E13C simulated policy](e13c_adaptive_config.json) |
 | 07 | [Seed 42 quantile configuration](quantile_config.json), [warning rule](warning_config.json), [hybrid policy](smogsense_hybrid_config.json) |
 
+## Restore V2 PatchTST
+
+[Notebook 09 settings](patchtst_v2.json) summarize the selected recipe. Use the private `SmogSense_09_PatchTST_Final.zip` and check `manifest09.csv`. Match the feature set, fold and seed in `results/checkpoint_audit09.csv`. Rebuild with Cell 14's `make_local` and load the saved state strictly as in Cell 20. Preserve feature order and the training statistics in each checkpoint. The fixed-budget runs record the last epoch in the best-epoch field.
+
 ## Restore the hybrid
 
 Use the private 07 final archive with its own `artifact_manifest.csv`. Verify each listed file's byte count and SHA256 before loading it. Only load trusted weights and scalers. The recorded quantile checkpoint hash belongs to the original seed 42 run.

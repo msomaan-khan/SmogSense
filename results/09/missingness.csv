@@ -1,0 +1,7 @@
+Experiment,Missing_at_origin,MAE,Samples
+P1_Temporal,0,17.005,35463.0
+P1_Temporal,1,18.823,1375.0
+P2_Spatial,0,16.705,35463.0
+P2_Spatial,1,18.240,1375.0
+P3_Recovery,0,16.966,35463.0
+P3_Recovery,1,18.201,1375.0

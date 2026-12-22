@@ -1,14 +1,16 @@
 # Reports and remaining work
 
-The [interim report](SmogSense_Interim_Report_DL.docx) and [interim experiment plan](interim_experiment_plan.md) record the earlier project stage. For the completed work through Notebook 07, see the [current architecture](../ARCHITECTURE.md) and [validation evidence](../results/README.md).
+The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [interim experiment plan](interim_experiment_plan.md) record the earlier project stage. For the completed work through Notebook 09, see the [current architecture](../ARCHITECTURE.md) and [validation evidence](../results/README.md).
 
 ## Proposed milestones
 
 | Stage | Deliverable |
 |---|---|
-| 08–10 | Evaluate PatchTST, time-series JEPA and joint regression, classification and quantile learning. Record controlled comparisons, seed variability and compute cost. |
-| 11 | Compare finalists on matched validation origins. Freeze preprocessing, weights, routing and alerts. |
-| 12 | Score the reserved chronological test period. Include baseline comparisons, seasonal and extreme errors, uncertainty, outage performance and excluded windows. |
+| 08–09 · Completed | [V2 data and PatchTST evidence](../results/README.md#multi-station-experiments). The standard comparison used one epoch. |
+| 09 follow-up | Compare per-feature training budgets using internal tuning only. Keep the original fixed-budget scores. |
+| 10 · Planned | Compare time-series JEPA pretraining with a randomly initialized encoder. |
+| 11 · Planned | Evaluate multi-task point, exceedance and interval heads against single-task controls. |
+| 12 · Planned | Freeze selections on matched development samples. Score temporal and spatial holdouts separately. Report failures, coverage and inference cost. |
 | Prototype | Demonstrate [6/12/24-hour forecasts](../dashboard/README.md) on unseen inputs and document inference time. |
 | Final submission | Address interim feedback, document changes to the dataset and local evidence, and package the report, source, settings, checkpoints and reproduction instructions. |
 

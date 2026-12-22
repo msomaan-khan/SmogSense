@@ -1,0 +1,5 @@
+Split,Threshold,Valid_Observations,Extreme_Observations,Extreme_Percent
+Training,262.0,53593,5361,10.0032
+Training,270.0,53593,4968,9.2699
+Validation,262.0,12402,4,0.0323
+Validation,270.0,12402,3,0.0242

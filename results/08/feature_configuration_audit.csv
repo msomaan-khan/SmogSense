@@ -1,0 +1,4 @@
+Configuration,Input_Features,Training_Rows,Validation_Rows,Missing_Inputs,Status
+Baseline,8,61960,13280,0,Verified
+Spatial,12,61960,13280,0,Verified
+Recovery,11,61960,13280,0,Verified

@@ -1,6 +1,6 @@
 # SmogSense architecture
 
-## Current validation system
+## Dataset V1 · Hybrid validation system
 
 [Notebook 07](notebooks/07_SmogSense_Uncertainty.ipynb) runs the policy below for each seed independently. The router selects the point estimate. The quantile model supplies the interval and alert for every eligible forecast.
 
@@ -34,30 +34,35 @@ For each horizon we compute **0.45 × P50 + 0.55 × P90** in µg/m³ and trigger
 
 [Ensemble weights](checkpoints/ensemble_config.json) · [Routing policy](checkpoints/smogsense_hybrid_config.json) · [Warning selection](checkpoints/warning_config.json)
 
-## Planned comparisons
+## Dataset V2 · PatchTST
 
-These designs are candidates for validation. None contributes to the published hybrid scores.
+[Notebook 09](notebooks/09-smogsense-patchtst.ipynb) predicts 6, 12 and 24 hours ahead for each development station. A shared encoder processes each channel independently before attention pooling and feature fusion.
 
 ```mermaid
 flowchart TD
-    A["Frozen chronological splits"] --> B["Training windows only"]
-    B --> C["08 PatchTST"]
-    B --> D["09 JEPA pretraining and forecasting"]
-    B --> E["10 Multi-task Transformer"]
-    C --> F["11 Matched validation and outage tests"]
-    D --> F
-    E --> F
-    G["07 Hybrid reference"] --> F
-    F --> H["Freeze models, routing and warnings"]
-    H --> I["12 Held-out chronological evaluation"]
-    H --> J["Dashboard inference"]
+ A["72 hours of local history and calendar features"] --> B["P1 · 8 channels"]
+ A --> C["P2 · 12 channels"]
+ A --> D["P3 · 11 channels"]
+ E["Other development stations at t − 1 hour"] --> C
+ E --> D
+ B --> F["Mask-aware RevIN and 11 overlapping patches per channel"]
+ C --> F
+ D --> F
+ F --> G["Two Transformer layers → attention pooling → feature fusion"]
+ G --> H["Three point forecasts rescaled to µg/m³"]
 ```
+
+P2 adds the neighbour estimate, availability, neighbour fraction and missing duration. P3 substitutes the estimate at missing local inputs and retains the missing flag. RevIN computes local statistics only from observed history. Calendar features keep their original encoding. Missing targets contribute no loss. The V2 warning applies the threshold to point forecasts directly.
+
+The selected P1G configuration uses 12-hour patches at stride 6, 64 embedding dimensions, four heads, dropout 0.2 and masked Huber loss. [Run settings](checkpoints/patchtst_v2.json) distinguish standard validation from exploratory winter folds.
+
+## Planned comparisons
 
 | Candidate | Starting design | Question and control |
 |---|---|---|
-| 08 · PatchTST | Divide 72 hours into 11 overlapping 12-hour patches at stride 6 without padding. Encode patches and predict three horizons. | Does patching reduce MAE and RMSE against an hourly Transformer with matched inputs and loss? |
-| 09 · Time-series JEPA | Train a context encoder and predictor to estimate target embeddings from held-out temporal segments. Update the stop-gradient target encoder by exponential moving average. Fine-tune a three-horizon head. | Compare pretrained and randomly initialized versions of the same encoder, especially during outages. Keep all pretraining targets inside the training split. |
-| 10 · Multi-task Transformer | Share an encoder across a Huber regression head, weighted binary cross-entropy exceedance head and pinball quantile head. Mask missing targets in every loss. | Compare with single-task heads and tune loss weights and warning thresholds on validation. Measure precision, missed extremes and false alarms alongside F1. |
+| 09 follow-up | Tune epoch budgets separately within training and add an hourly-token V2 control. | Does spatial information still help with longer training? Does patching itself help? |
+| 10 · Time-series JEPA | Train a context encoder and predictor to estimate target embeddings from held-out temporal segments. Update the stop-gradient target encoder by exponential moving average. Fine-tune a three-horizon head. | Compare pretrained and randomly initialized versions of the same encoder, especially during outages. Keep all pretraining targets inside the training split. |
+| 11 · Multi-task Transformer | Share an encoder across a Huber regression head, weighted binary cross-entropy exceedance head and pinball quantile head. Mask missing targets in every loss. | Compare with single-task heads and tune loss weights and warning thresholds on validation. Measure precision, missed extremes and false alarms alongside F1. |
 
 ## Selection protocol
 

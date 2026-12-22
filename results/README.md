@@ -2,6 +2,30 @@
 
 All results through Notebook 07 use validation data. The test period is reserved. MAE, RMSE and interval width are in µg/m³. Precision, recall and F1 in the CSVs are fractions. PICP is prediction interval coverage in percent.
 
+## Multi-station experiments
+
+The [08 archive](../notebooks/08_SmogSense_Data_Enhancement.ipynb) supplies the aggregate tables in 08. Files in 09 reproduce the displayed precision of [Notebook 09](../notebooks/09-smogsense-patchtst.ipynb), including its embedded figure. Full-precision predictions and model weights stay in the private Kaggle export.
+
+### 08 · Recovery and delay
+
+[Target audit](08/target_integrity_audit.csv) · [Feature sets](08/feature_configuration_audit.csv) · [Recovery methods](08/spatial_recovery_summary.csv) · [Delay sensitivity](08/reporting_delay_summary.csv)
+
+Distance weighting achieved mean reconstruction MAE of 9.76 µg/m³ with simultaneous observations, 10.93 with a one-hour delay and 18.94 with a six-hour delay. This measures reconstruction at the missing hour. Forecasting future hours is a separate task. Estimates were available for 9,240 of 9,245 missing development inputs. Availability alone says nothing about their accuracy.
+
+### 09 · Forecasting and warnings
+
+| Evidence | Interpretation |
+|---|---|
+| [11 tuning trials](09/tuning.csv) | P1G reduced internal MAE from 16.5674 to 15.4200. The last 28 training days contained zero extremes. |
+| [9 runs](09/standard_runs.csv) and [seed summary](09/stability.csv) | P2 averaged 16.7625 MAE versus 17.0732 for P1 and 17.0123 for P3. One shared epoch limits conclusions about convergence. |
+| [Baselines](09/comparison.csv) | The strongest simple baseline was a 24-hour moving average at 17.6392. P1_PatchTST is the earlier seed-42 validation-selected model. The three mean rows use a fixed budget. |
+| [Origin gaps](09/missingness.csv) | For 1,375 records per seed with a missing origin reading, P3 achieved MAE 18.201 versus P2 at 18.240. The difference is small. |
+| [12 winter runs](09/winter_folds.csv) and [pooled metrics](09/winter_pooled.csv) | P3 had the highest pooled recall and F1. Its recall fell from 80.52% in fold 2 to 8.74% in fold 3. Each model scored 4,688 extreme horizon records, with repeated targets across horizons. |
+
+Winter models used five epochs on expanding windows with seed 42. The recipe was chosen using later development data, so these are retrospective diagnostics. Standard validation and winter scores cannot be combined into a single ranking. Neither test split has been scored.
+
+## Dataset V1 · Historical results
+
 ## Natural sensor gaps
 
 The [automatic routing evaluation](07/natural_hybrid_evaluation.csv) compares all strategies on the same eligible targets. We average the nine seed × horizon scores equally. [Overall summary](07/natural_hybrid_summary.csv) · [Warning counts](07/natural_warning_counts.csv)

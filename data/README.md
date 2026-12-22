@@ -1,5 +1,24 @@
 # SmogSense Dataset
 
+## Dataset V2 · Lahore monitoring network
+
+[Notebook 08](../notebooks/08_SmogSense_Data_Enhancement.ipynb) selected six AirGradient and six Hawanama stations across five distance bands. Both providers appear in every band. These are secondary OpenAQ measurements. The separate AQI log supplies context only.
+
+The [station audit](../results/08/station_quality_summary.csv) counts 93,415 valid measurements out of 106,224 possible station-hours (87.94%). The synchronized hourly series runs from 18 November 2025 at 15:00 UTC through 22 November 2026 at 10:00 UTC. [Split boundaries](../results/08/v2_split_summary.csv) use inclusive timestamps.
+
+| Partition | Stations | Hours per station | Station-hours |
+|---|---:|---:|---:|
+| Training | 10 | 6,196 | 61,960 |
+| Validation | 10 | 1,328 | 13,280 |
+| Temporal test | 10 | 1,328 | 13,280 |
+| Spatial holdout | 2 | 8,852 | 17,704 |
+
+College Road and Honda Gateway are excluded from development, including neighbour inputs. Both are in the 15–20 km band, limiting geographic generalization. Fit scalers inside each training period. Keep original missing targets masked. Inverse-distance estimates required at least three other reporting stations. The assumed one-hour delay has not been verified against receipt times.
+
+The training P90 was 262 µg/m³. We retained 270 for continuity with V1. See [threshold counts](../results/08/extreme_sample_availability.csv) and [Kaggle V2](https://www.kaggle.com/datasets/huzaifaahadi/smogsense-lahore-multi-station-dataset-v2). Access may require permission. Keep raw data and individual predictions private pending redistribution review.
+
+## Dataset V1 · Historical single station
+
 ## Sources and station selection
 
 We collected hourly PM2.5 measurements for Lahore from OpenAQ and matched them with historical meteorological data from Open-Meteo. We selected the US Diplomatic Post Lahore monitoring station (location ID 8664, sensor ID 25135) after comparing the historical records of available stations. Its longer observation period made it suitable for studying seasonal pollution patterns.
