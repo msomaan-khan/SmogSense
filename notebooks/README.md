@@ -18,6 +18,8 @@ Start each notebook in a fresh working directory. The links below point to execu
 | [11 · Multi-task learning](11_SmogSense_Multitask.ipynb) | Compares three single-task controls with joint learning on V2 across 12 standard and 16 winter runs. [Results](../results/11/all_metrics.csv) |
 | [12 · Model selection](12_SmogSense_Final_Model_Selection.ipynb) | Combine exports from 08, 09, 09B, 10 and 11. Compare matched forecasts, check replay and freeze seven weights. [Selection](../results/12/ranking.csv) |
 | [13 · Independent evaluation](13_SmogSense_Independent_Evaluation.ipynb) | Use the original 08 and frozen 12 exports. Check replay before evaluating the two holdouts. [Test results](../results/13/test_metrics.csv) |
+| [14 · Data and error audit](14_SmogSense_Data_Error_Audit.ipynb) | Attach the V1 dataset and the 13 export. No training. Checks data quality, baselines and warning errors, then defines the daily labels. [Results](../results/14/v2_warning_rules.csv) |
+| [15 · Daily baselines](15_SmogSense_Daily_Baselines.ipynb) | Attach the V1 dataset and the output of 14. Compares simple rules, logistic regression, gradient boosting and an LSTM. CPU is enough. [Results](../results/15/daily_comparison.csv) |
 
 ## Running 08 and 09
 

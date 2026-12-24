@@ -1,0 +1,12 @@
+Check,Value
+Hours,43097.0
+Valid readings,31524.0
+Coverage (%),73.15
+Gaps,620.0
+Gaps of 1-5 h,418.0
+Gaps over 168 h,14.0
+Longest gap (h),1156.0
+Share of missing hours in gaps over 168 h (%),47.83
+Longest identical run (h),6.0
+Readings removed as stuck,0.0
+Extreme hours,3614.0

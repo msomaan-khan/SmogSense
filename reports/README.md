@@ -12,6 +12,9 @@ The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [interim experi
 | 11 · Completed | [Multi-task evaluation](../results/README.md#11-multi-task-learning) improved interval coverage but increased standard MAE and reduced winter F1 relative to the respective controls. |
 | 12 · Completed | [Frozen selection](../checkpoints/selection.json) covers the JEPA ensemble, joint warning head and adjusted quantile intervals. |
 | 13 · Completed | [Independent tests](../results/README.md#independent-evaluation) cover later dates, unseen stations and simulated outages. |
+| 14 · Completed | [Data and error audit](../results/README.md#data-and-error-audit) replaces the weak MAE reference and explains the low warning precision. |
+| 15 · Completed | [Daily warning baselines](../results/README.md#daily-warning-baselines) compare simple rules, tabular models and an LSTM over three later seasons. |
+| 16–17 · Planned | Daily Transformer with ablations, then one final score on the V1 test. |
 | Dashboard · Local prototype | [Streamlit](../dashboard/README.md) supports public results and a private demo. Windows presentation setup still needs confirmation. |
 | Final submission | Address interim feedback, document changes to the dataset and local evidence, and package the report, source, settings, checkpoints and reproduction instructions. |
 

@@ -1,0 +1,3 @@
+Split,Issue_days,Scored_days,Excluded_target,Excluded_history,Smog_days,Smog_rate,Hourly_training_origins
+train,1478,956,514,8,316,0.3305439330543933,23356
+val,316,269,47,0,110,0.40892193308550184,6421

@@ -1,0 +1,29 @@
+{
+  "task": "any hour >= 270 in the next 24 h",
+  "threshold": 270.0,
+  "issue_hour_local": 18,
+  "timezone": "Asia/Karachi",
+  "horizon_hours": 24,
+  "minimum_target_hours": 18,
+  "history_hours": 72,
+  "maximum_local_gap_hours": 24,
+  "stuck_run_hours": 24,
+  "train_end": "2023-06-09 17:00:00+00:00",
+  "validation_end": "2024-04-21 14:00:00+00:00",
+  "v1_sha256": {
+    "train": "d226fa8247754ac8c938f98d953fbb776bf3b7d59806d882a94c75e1ef7891fd",
+    "val": "6104a4513e05a753968421c125ac08c7ed7aeece07c94fa47322d914ced230a3",
+    "test": "7397d61cb0b9a35d09836ea1422aa2cea6f7dceeb4a147741f57295c5c49aa2d"
+  },
+  "v1_test_parsed": false,
+  "v2_status": "retrospective, test opened in Notebook 13",
+  "cutoff_policy": "maximise validation F1, then freeze",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "python": "3.13.18",
+  "pandas": "2.3.3",
+  "numpy": "2.1.3"
+}

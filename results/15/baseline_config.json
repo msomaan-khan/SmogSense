@@ -1,0 +1,92 @@
+{
+  "lstm": {
+    "hidden": 64,
+    "layers": 2,
+    "dropout": 0.1,
+    "epochs": 6,
+    "batch": 256,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "clip": 1.0,
+    "history": 72
+  },
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "seasons": [
+    "2020\u201321",
+    "2021\u201322",
+    "2022\u201323",
+    "2023\u201324"
+  ],
+  "season_starts": [
+    "2020-06-01 00:00:00+00:00",
+    "2021-06-01 00:00:00+00:00",
+    "2022-06-01 00:00:00+00:00",
+    "2023-06-09 18:00:00+00:00"
+  ],
+  "features": [
+    "lag_0",
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_6",
+    "lag_12",
+    "lag_18",
+    "lag_23",
+    "mean_3",
+    "max_3",
+    "min_3",
+    "mean_6",
+    "max_6",
+    "min_6",
+    "mean_12",
+    "max_12",
+    "min_12",
+    "mean_24",
+    "max_24",
+    "min_24",
+    "mean_48",
+    "max_48",
+    "min_48",
+    "mean_72",
+    "max_72",
+    "min_72",
+    "max_day_2",
+    "max_day_3",
+    "daily_change",
+    "missing_72",
+    "hour_sin",
+    "hour_cos",
+    "year_sin",
+    "year_cos"
+  ],
+  "cutoff_policy": "maximise F1 on earlier seasons; four-season cutoffs are frozen for the final test",
+  "frozen_cutoffs": {
+    "Peak rule": {
+      "cutoff": 231.0,
+      "start_cutoff": 214.0
+    },
+    "Mean rule": {
+      "cutoff": 113.66666666666667,
+      "start_cutoff": 107.70833333333333
+    },
+    "Logistic regression": {
+      "cutoff": 0.35121740686823505,
+      "start_cutoff": 0.30462526143629226
+    },
+    "Gradient boosting": {
+      "cutoff": 0.3992202771134193,
+      "start_cutoff": 0.3545633936483786
+    },
+    "LSTM": {
+      "cutoff": 0.4367544949054718,
+      "start_cutoff": 0.26487430930137634
+    }
+  },
+  "weather": false,
+  "v1_test_used": false,
+  "torch": "2.11.0+cpu"
+}

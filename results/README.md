@@ -20,6 +20,30 @@ The first six metrics retain natural gaps. The last column hides the trailing 24
 
 ![Independent evaluation by horizon and outage](13/independent_evaluation.png)
 
+## Data and error audit
+
+[Notebook 14](../notebooks/14_SmogSense_Data_Error_Audit.ipynb) uses the saved Notebook 13 predictions and trains nothing. All its V2 comparisons came after the test was opened.
+
+The network's MAE of 37.27 is 5.92 µg/m³ lower than repeating the same hour of the previous day (95% interval 3.13–8.78). The gain is 11.80 against the 24-hour mean, which is a weaker [reference](14/v2_baselines.csv).
+
+Most false alarms trace back to the warning head. Its average precision is 0.219, against 0.429 for the quantile upper bound. The 0.20 cutoff added to the problem because it was tuned on models with smaller class weights. Correcting it raises precision only to 19.1%. [Warning rules](14/v2_warning_rules.csv) · [Errors by month, provider and horizon](14/v2_error_slices.csv)
+
+![Precision and recall of each warning rule, and false alarms by observed pollution level](14/v2_warning_audit.png)
+
+The notebook also checks [V1 quality](14/v1_quality.csv) and [monthly coverage](14/v1_monthly.csv), then defines the daily labels. Missing target hours exclude about a third of the V1 training days. [Daily support](14/v1_daily_support.csv) · [Protocol](14/daily_protocol.json)
+
+## Daily warning baselines
+
+[Notebook 15](../notebooks/15_SmogSense_Daily_Baselines.ipynb) asks whether any hour in the next 24 will reach 270 µg/m³. Models train only on data before each season, and cutoffs come from earlier seasons. The [comparison](15/daily_comparison.csv) covers 618 days and 214 smog days.
+
+The LSTM has the highest precision (84.2%) and logistic regression the highest F1 (0.798). A tuned cutoff on the 24-hour mean reaches 0.791, and every [paired interval](15/paired_differences.csv) against it includes zero. Results [vary by season](15/daily_by_season.csv), with the lowest scores in 2022–23, when long sensor gaps left 31 smog days.
+
+A [smog start](15/smog_starts.csv) is a smog day after 24 hours without an extreme reading. There were 56 in these seasons. The methods caught 41–52% of them, and 45–68% of their start alerts were false.
+
+These scores describe one station and were used for development. They can't be compared with the hourly warnings above, and the V1 test has not been scored.
+
+![Precision and recall on all days and on smog starts](15/daily_baselines.png)
+
 ## Model selection
 
 [Notebook 12](../notebooks/12_SmogSense_Final_Model_Selection.ipynb) matched 36,838 validation records. JEPA achieved the lowest [mean seed MAE](12/ranking.csv) at 16.3847. Averaging the three forecasts produced [ensemble MAE](12/ensemble_scores.csv) of 16.2546 versus 16.3822 for the scratch control. The [72-hour paired interval](12/paired_bootstrap.csv) for the difference was −0.404 to +0.145 µg/m³. This leaves the benefit of pretraining uncertain. [Near-duplicate schedules](12/near_duplicates.csv) are repeated evidence.

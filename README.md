@@ -19,11 +19,31 @@ Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
 The three-seed JEPA ensemble reduced temporal MAE by 11.80 µg/m³ versus the trailing 24-hour mean. The paired 95% block bootstrap interval for the reduction was 8.12–15.70 µg/m³. The last row is part of the second. All rows retain natural gaps and pool the three horizons.
 
+**Update from Notebook 14.** The 24-hour mean was a weak reference. Against the same hour on the previous day, the MAE reduction is 5.92 µg/m³ (95% interval 3.13–8.78), or 13.7%. We also found that the upper bound of our quantile model warns better than the deployed warning head. On the same records it gives 33.1% precision, 74.2% recall and F1 0.457, compared with 14.2%, 76.6% and 0.240. We made this comparison after the test was opened. [Baselines](results/14/v2_baselines.csv) · [Warning rules](results/14/v2_warning_rules.csv)
+
 **Warning limitation.** The temporal test recorded 9,896 false alarms and 1,638 correct alerts. The nominal 80% intervals also fell short on later dates. This research prototype is unsuitable for public health alerts.
 
 [Detailed test results](results/README.md#independent-evaluation) · [Frozen settings](checkpoints/selection.json) · [Dashboard guide](dashboard/README.md)
 
 ![Independent forecast errors, outage effects, warning recall and interval coverage](results/13/independent_evaluation.png)
+
+## Daily smog warning
+
+We added a second task. At 18:00, will the station record at least one hour at or above 270 µg/m³ in the next 24 hours? [Notebook 15](notebooks/15_SmogSense_Daily_Baselines.ipynb) predicts each smog season using only earlier data from Dataset V1. The table covers 618 days in three seasons.
+
+| Method | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| Any reading ≥ 270 in the last 24 h | 76.7% | 73.8% | 0.752 |
+| 24 h mean with a tuned cutoff | 77.0% | 81.3% | 0.791 |
+| Logistic regression | 78.4% | 81.3% | 0.798 |
+| Gradient boosting | 83.3% | 74.8% | 0.788 |
+| LSTM, three seeds | **84.2%** | 74.8% | 0.792 |
+
+The LSTM raises the fewest false alarms, but no model clearly beats the 24-hour mean rule. The start of an episode is still hard to predict. These are development results from one station. They answer an easier question than the hourly warnings, so the two sets of scores can't be compared. The V1 test is still closed.
+
+[Full comparison](results/15/daily_comparison.csv) · [Smog starts](results/15/smog_starts.csv) · [Paired intervals](results/15/paired_differences.csv)
+
+![Precision and recall of the daily warning methods on all days and on smog starts](results/15/daily_baselines.png)
 
 ## Run the dashboard locally
 
@@ -87,7 +107,7 @@ We trained on ten Lahore stations and held out College Road and Honda Gateway. E
 
 ## Single-station forecasting · Dataset V1
 
-Notebooks 01–07 use an earlier period and a different station. Their error values cannot establish whether PatchTST outperforms the hybrid. The hybrid supplies prediction intervals and warnings. The V2 models currently forecast point values.
+Notebooks 01–07 use an earlier period and a different station. Their error values cannot establish whether PatchTST outperforms the hybrid. The hybrid supplies prediction intervals and warnings.
 
 ### What changed with the hybrid?
 
@@ -133,6 +153,6 @@ python -m pytest -q
 
 ## Remaining work
 
-Verify the launcher on the presentation laptop, complete the report and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
+Train the daily Transformer with controlled ablations (Notebook 16) and score the frozen models once on the V1 test (Notebook 17). Verify the launcher on the presentation laptop, complete the report and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
 
-AI assistance supported coding, debugging and documentation. Saved experiment outputs provide the reported measurements.
+AI assistants supported experiment design, coding, debugging, analysis and documentation, including Notebooks 14 and 15. Saved experiment outputs provide the reported measurements.
