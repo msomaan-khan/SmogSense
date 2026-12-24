@@ -101,16 +101,19 @@ Weather data by Open-Meteo.com, [CC BY 4.0](https://creativecommons.org/licenses
 
 [Station metadata](https://explore.openaq.org/locations/8664) identifies StateAir Lahore as provider but does not display a license. Credit the US Department of State, EPA AirNow and OpenAQ; treat observations as preliminary under [AirNow guidelines](https://docs.airnowapi.org/docs/DataUseGuidelines.pdf). Exact upstream permission remains unconfirmed. [Open-Meteo archive documentation](https://open-meteo.com/en/docs/historical-weather-api) confirms five-day ERA5 delay; the original request did not pin a model. Exclude archive weather from conservative experiments, and use only PM2.5 received by issue time plus calendar features. Historical receipt timestamps are not available, so operational claims remain conditional. The first two secondary reports covered 10 and 11 December.
 
-## Supplementary observation log · 16 December 2026
+## Supplementary observation log · 25 December 2026
 
-We reconstructed Lahore city AQI records from published sources for 1 November through 16 December 2026, Pakistan time. The log contains 46 reported values on 45 dates. A separate pending row records the absence of a verified 16 December value at review. Blank values are unknown. The dates identify the observations, while `reviewed_on` records this audit. These are retrospective records, not firsthand measurements.
+We recorded 63 published Lahore AQI readings across all 54 dates from 1 November through 24 December 2026, Pakistan time. The 16 December Good Air report replaces the pending entry. We could not verify a timed reading for 25 December during the early morning review. Blank fields indicate unknown values. The observation date is local, and `reviewed_on` records when we checked the source.
 
 | Source | Records | Interpretation |
 |---|---:|---|
-| Good Air daily world reports | 42 | City US AQI at 12:00 UTC (17:00 PKT). Reports list selected cities, so inclusion depends on pollution rankings. |
+| Good Air daily world reports | 49 | City US AQI at 12:00 UTC (17:00 PKT). Reports list selected cities, so inclusion depends on pollution rankings. |
 | AQI.in | 1 | Lahore calendar value for 13 November. The precise hour is unknown. |
-| Pakistan Era | 1 | Punjab EPA reading for 6 December at 14:00 PKT. |
-| Dawn and The Express Tribune | 2 | Original reports for 10 and 11 December. The 08:00 reading on 11 December is separate from that afternoon’s ranking. |
+| Pakistan Era | 2 | Punjab readings on 6 and 17 December. The latter is the daily low. |
+| Dawn | 4 | Reports for 1, 2, 4 and 10 December. The 1 December article gives two times for AQI 577. We logged it once at the stated 10:00. |
+| The Express Tribune | 4 | Punjab updates for 3, 4 and 11 December, including two different hours on 3 December. |
+| Pakistan Observer | 1 | IQAir ranking for 07:00–08:00 on 1 December. |
+| Bloom Pakistan | 2 | Punjab readings at 08:00 and 14:00 on 18 December. |
 
 Each reported row links to its source. The AQI.in calendar can change as the dashboard updates. We left the averaging period unspecified where the report does not establish it. A snapshot time alone does not identify the averaging period. Differences in scale, provider, station mix and timestamp prevent treating all rows as a consistent daily time series. A city missing from a ranking is not evidence of clean air.
 
