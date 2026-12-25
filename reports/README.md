@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Final results](../results/README.md#final-test) · [Dashboard](../dashboard/README.md)
 
-The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [experiment plan](interim_experiment_plan.md) describe the project at the interim deadline. We kept those documents intact so readers can compare the original plan with the work that followed.
+Read the [final report (PDF)](SmogSense_Final_Report.pdf) for the methods and results. The [original experiment plan](interim_experiment_plan.md) records what we proposed at the interim deadline.
 
 ## What changed after the interim report?
 
@@ -21,4 +21,4 @@ The [opening record](../results/17/test_opened.json) identifies the V1 test peri
 
 The [observation log](../data/observation_log.csv) documents published city AQI readings for context. We excluded it from training and scoring.
 
-The repository contains the interim report. For the latest findings, use the linked results and executed notebooks. The [reproduction guide](../REPRODUCING.md) explains which parts can be checked from a public checkout.
+The [reproduction guide](../REPRODUCING.md) explains which parts can be checked from a public checkout.
