@@ -9,7 +9,25 @@ Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
 **Independent testing is complete.** [Notebook 12](notebooks/12_SmogSense_Final_Model_Selection.ipynb) froze the forecasting, warning and interval models. [Notebook 13](notebooks/13_SmogSense_Independent_Evaluation.ipynb) tested them on later dates and two previously unseen stations.
 
-## Final results
+## Final test on a new year
+
+[Notebook 17](notebooks/17_SmogSense_Final_Test.ipynb) opened the V1 test (April 2024 to March 2025) once, with every model and cutoff [published beforehand](results/16/frozen_system.json). At 18:00 the system warns if it expects at least one hour at or above 270 µg/m³ in the next 24 hours.
+
+| Daily warning, 229 scored days | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| Any reading ≥ 270 in the last 24 h | 79.4% | 79.4% | 0.794 |
+| 24 h mean with a tuned cutoff | 74.2% | 94.8% | 0.833 |
+| Logistic regression | 77.8% | 93.8% | 0.850 |
+| **LSTM, main entry** | **79.6%** | 88.7% | 0.839 |
+| Transformer | 74.1% | 88.7% | 0.808 |
+
+The planned comparison was the LSTM against the 24-hour mean rule. The F1 difference is 0.006 (95% interval −0.036 to 0.047), so the two are level on this station. On twelve other stations the same LSTM scored 0.748 against 0.713, a gain of 0.035 (0.014 to 0.061). We had explored that later period before, so we call it a transfer check.
+
+[Daily results](results/17/daily_test.csv) · [Hourly results and ablations](results/README.md#final-test) · [Transfer](results/17/v2_transfer.csv)
+
+![Hourly error, hourly ablations and daily warning scores on the final test](results/17/final_test.png)
+
+## Hourly forecasts on Dataset V2
 
 | Test group | Forecast records | Model MAE | 24 h mean MAE | Precision | Recall | Interval coverage |
 |---|---:|---:|---:|---:|---:|---:|
@@ -39,7 +57,7 @@ We added a second task. At 18:00, will the station record at least one hour at o
 | Gradient boosting | 83.3% | 74.8% | 0.788 |
 | LSTM, three seeds | **84.2%** | 74.8% | 0.792 |
 
-The LSTM raises the fewest false alarms, but no model clearly beats the 24-hour mean rule. The start of an episode is still hard to predict. These are development results from one station. They answer an easier question than the hourly warnings, so the two sets of scores can't be compared. The V1 test is still closed.
+The LSTM raises the fewest false alarms, but no model clearly beats the 24-hour mean rule. The start of an episode is still hard to predict. These are development results from one station. They answer an easier question than the hourly warnings, so the two sets of scores can't be compared. The final test above uses later days.
 
 [Full comparison](results/15/daily_comparison.csv) · [Smog starts](results/15/smog_starts.csv) · [Paired intervals](results/15/paired_differences.csv)
 
@@ -159,6 +177,6 @@ python -m pytest -q
 
 ## Remaining work
 
-Score the frozen models once on the V1 test (Notebook 17). Verify the launcher on the presentation laptop, complete the report and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
+Add the daily warning to the dashboard. Verify the launcher on the presentation laptop, complete the report and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
 
-AI assistants supported experiment design, coding, debugging, analysis and documentation, including Notebooks 14–16. Saved experiment outputs provide the reported measurements.
+AI assistants supported experiment design, coding, debugging, analysis and documentation, including Notebooks 14–17. Saved experiment outputs provide the reported measurements.

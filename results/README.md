@@ -1,6 +1,6 @@
 # SmogSense results
 
-All results through Notebook 07 use validation data. The V1 test period remains separate. Notebook 13 reports V2 holdout results. MAE, RMSE and interval width are in µg/m³. Precision, recall and F1 in the CSVs are fractions. PICP is prediction interval coverage in percent.
+Results of Notebooks 02–07 below use validation data. Notebook 17 scores the same models on the V1 test. Notebook 13 reports V2 holdout results. MAE, RMSE and interval width are in µg/m³. Precision, recall and F1 in the CSVs are fractions. PICP is prediction interval coverage in percent.
 
 ## Independent evaluation
 
@@ -19,6 +19,26 @@ The first six metrics retain natural gaps. The last column hides the trailing 24
 [Protocol](13/protocol.json) · [Stations](13/station_metrics.csv) · [Natural gaps](13/natural_missingness.csv) · [Temporal availability](13/Temporal_availability.csv) · [Spatial availability](13/Spatial_availability.csv)
 
 ![Independent evaluation by horizon and outage](13/independent_evaluation.png)
+
+## Final test
+
+[Notebook 17](../notebooks/17_SmogSense_Final_Test.ipynb) scored the frozen models on the V1 test and trained nothing. Every hourly model first [reproduced its validation score](17/validation_replay.csv). [Protocol](17/final_protocol.json) · [Opening record](17/test_opened.json)
+
+The LSTM caught 86 of 97 smog days with 22 false alarms. Its F1 of 0.839 is level with the mean rule at 0.833 ([planned comparison](17/primary_result.json)). [All daily scores](17/daily_test.csv) · [Intervals](17/daily_intervals.csv) · [Months](17/daily_by_month.csv) · [Outages](17/daily_outage.csv) · [With stuck readings](17/daily_test_with_stuck.csv)
+
+| Hourly ablation on the test | Change in MAE when removed (95% interval) |
+|---|---:|
+| Weather, XGBoost | +1.1 (0.3 to 2.1) |
+| Weather, Transformer | −3.8 (−6.6 to −1.3) |
+| Missing flags, Transformer | +2.8 (0.6 to 5.3) |
+| Missing flags, Huber Transformer with three seeds | +1.0 (0.3 to 1.7) |
+| Robust loss, Transformer | +0.6 (−1.5 to 2.1) |
+
+Positive values mean the part helped. The flags matter more [during outages](17/hourly_flags_outage.csv). With six hidden hours, removing them raised MAE by 6.2 µg/m³. [Hourly scores](17/hourly_test.csv) were worse than on validation for every method. The quantile warning caught 87.5% of extreme hours at 51.2% precision, and its P10–P90 interval covered 81.8%.
+
+On twelve V2 stations the LSTM beat the mean rule by 0.035 in F1 ([intervals](17/v2_transfer_differences.csv), [stations](17/v2_transfer_stations.csv)). The period had been explored before, so this is a transfer check. Only 229 of 316 test evenings could be scored, and they include 20 smog starts.
+
+![A caught smog start, a false alarm and a missed smog day](17/cases.png)
 
 ## Data and error audit
 
@@ -40,7 +60,7 @@ The LSTM has the highest precision (84.2%) and logistic regression the highest F
 
 A [smog start](15/smog_starts.csv) is a smog day after 24 hours without an extreme reading. There were 56 in these seasons. The methods caught 41–52% of them, and 45–68% of their start alerts were false.
 
-These scores describe one station and were used for development. They can't be compared with the hourly warnings above, and the V1 test has not been scored.
+These scores describe one station and were used for development. They can't be compared with the hourly warnings above. The [final test](#final-test) covers later days.
 
 ![Precision and recall on all days and on smog starts](15/daily_baselines.png)
 

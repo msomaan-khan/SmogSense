@@ -15,7 +15,7 @@ The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [interim experi
 | 14 · Completed | [Data and error audit](../results/README.md#data-and-error-audit) replaces the weak MAE reference and explains the low warning precision. |
 | 15 · Completed | [Daily warning baselines](../results/README.md#daily-warning-baselines) compare simple rules, tabular models and an LSTM over three later seasons. |
 | 16 · Completed | [Daily Transformer and ablations](../results/README.md#daily-transformer-and-ablations). The LSTM remains the main entry. |
-| 17 · Planned | Score the frozen models once on the V1 test. |
+| 17 · Completed | [Final test](../results/README.md#final-test) of the frozen models on the V1 test, with a transfer check on twelve stations. |
 | Dashboard · Local prototype | [Streamlit](../dashboard/README.md) supports public results and a private demo. Windows presentation setup still needs confirmation. |
 | Final submission | Address interim feedback, document changes to the dataset and local evidence, and package the report, source, settings, checkpoints and reproduction instructions. |
 

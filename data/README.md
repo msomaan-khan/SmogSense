@@ -57,7 +57,7 @@ Historical weather records were joined to the pollution series by timestamp. The
 | Validation | 7,605 | 86.10% | 2023-06-09 18:00 – 2024-04-21 14:00 |
 | Test | 7,606 | 78.15% | 2024-04-21 15:00 – 2025-03-04 12:00 |
 
-The split follows a 70/15/15 chronological allocation. The training-set 90th percentile (270 µg/m³) defines an extreme pollution event for our experiments; it is not a regulatory air-quality threshold. Validation data is used for model comparison, while the test period is reserved for final evaluation. Any learned scaling or imputation parameters must be fitted on training data only.
+The split follows a 70/15/15 chronological allocation. The training-set 90th percentile (270 µg/m³) defines an extreme pollution event for our experiments; it is not a regulatory air-quality threshold. Validation data is used for model comparison, while the test period was opened once, in Notebook 17. Any learned scaling or imputation parameters must be fitted on training data only.
 
 ## Storage and reproducibility
 

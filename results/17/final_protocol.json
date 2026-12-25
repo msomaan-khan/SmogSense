@@ -1,0 +1,14 @@
+{
+  "training_performed": false,
+  "cutoffs_changed": false,
+  "primary": "LSTM against the 24 h mean rule, F1 on all scored days",
+  "v1_test_sha256": "7397d61cb0b9a35d09836ea1422aa2cea6f7dceeb4a147741f57295c5c49aa2d",
+  "inputs": {
+    "manifest14": "048ec35883015611a01cce8583b9b99134dfdd52d8173b282a132b53ea4dc2cb",
+    "manifest16": "2425de3069e0a2066db1065a5ed599521d097c261743115ce32f3b4456b68dd7",
+    "old_models": "289e218eabf3a202b8030257149f0b79385b72710e8b09d66195098837c4317a"
+  },
+  "torch": "2.11.0+cpu",
+  "xgboost": "3.4.1",
+  "pandas": "2.3.3"
+}
