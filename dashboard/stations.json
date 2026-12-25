@@ -1,0 +1,62 @@
+{
+ "13137726": {
+  "location": 4515157,
+  "name": "Barki, Lahore",
+  "provider": "AirGradient"
+ },
+ "13154528": {
+  "location": 4527173,
+  "name": "Learning Alliance Intl. DHA",
+  "provider": "AirGradient"
+ },
+ "13182280": {
+  "location": 4554729,
+  "name": "Sandha Road",
+  "provider": "AirGradient"
+ },
+ "13183459": {
+  "location": 4555745,
+  "name": "Ravi Road",
+  "provider": "AirGradient"
+ },
+ "13192746": {
+  "location": 4568423,
+  "name": "Model Town",
+  "provider": "AirGradient"
+ },
+ "13223107": {
+  "location": 4605119,
+  "name": "College Road",
+  "provider": "AirGradient"
+ },
+ "14671488": {
+  "location": 6135313,
+  "name": "Ghazi Road Interchange",
+  "provider": "Hawanama"
+ },
+ "14671503": {
+  "location": 6135328,
+  "name": "Honda Gateway",
+  "provider": "Hawanama"
+ },
+ "14671504": {
+  "location": 6135329,
+  "name": "LAS Lahore",
+  "provider": "Hawanama"
+ },
+ "14671511": {
+  "location": 6135336,
+  "name": "Syed Maratib Ali Road",
+  "provider": "Hawanama"
+ },
+ "14671532": {
+  "location": 6135357,
+  "name": "VTS",
+  "provider": "Hawanama"
+ },
+ "14671549": {
+  "location": 6135374,
+  "name": "Near Ada Plot, Raiwind Road",
+  "provider": "Hawanama"
+ }
+}

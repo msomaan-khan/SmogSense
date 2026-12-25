@@ -1,0 +1,6 @@
+{
+ "weights/daily_lstm_42.npz": "6f873e2a308b19c12ed3e7a80457147c79f79e818cfb196bcf901b1bab41928d",
+ "weights/daily_lstm_123.npz": "7f66a8425975640f824640b4079f0da74e563b469f1a2967726fe554aca0c196",
+ "weights/daily_lstm_2026.npz": "b0f42d46678417a13c380f3c3b48ca5369fd55f22556e7013423f531a8fa9fb7",
+ "data/daily_test_readings.csv": "26afbb4f2606872b42f658d7957886428f758ddb008b52a02296f2eb9aa372a2"
+}

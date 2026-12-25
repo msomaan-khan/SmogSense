@@ -78,7 +78,7 @@ python -m pip install -r dashboard/requirements.txt
 python -m streamlit run dashboard/app.py --server.address 127.0.0.1
 ```
 
-The public view runs on aggregate results. Historical replay and CPU inference require the [private demo files](dashboard/README.md#private-demo). There is no live sensor feed.
+The public view runs on aggregate results. The Daily warning page also reads any day from the OpenAQ archive. The LSTM and the replay modes need [private files](dashboard/README.md#private-daily-files). There is no live sensor feed.
 
 ## Development experiments
 
@@ -177,6 +177,6 @@ python -m pytest -q
 
 ## Remaining work
 
-Add the daily warning to the dashboard. Verify the launcher on the presentation laptop, complete the report and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
+Verify the dashboard launcher on the presentation laptop and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
 
 AI assistants supported experiment design, coding, debugging, analysis and documentation, including Notebooks 14–17. Saved experiment outputs provide the reported measurements.

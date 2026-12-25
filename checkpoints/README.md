@@ -37,4 +37,4 @@ Check the private `SmogSense_10_JEPA_Final.zip` against `manifest10.json`. The [
 
 ## Frozen V2 selection
 
-[selection.json](selection.json) records the model roles, thresholds, feature order, training statistics and interval adjustments. [Source checkpoint inventory](../results/12/checkpoint_index.csv) lists the comparison models as well as the seven selected weights. Notebook 13 uses the private SmogSense_12_Model_Selection_Final.zip with its manifest and inference module. The [dashboard](../dashboard/README.md#private-demo) uses the compact weights. No fitted weights are included in this repository.
+[selection.json](selection.json) records the model roles, thresholds, feature order, training statistics and interval adjustments. [Source checkpoint inventory](../results/12/checkpoint_index.csv) lists the comparison models as well as the seven selected weights. Notebook 13 uses the private SmogSense_12_Model_Selection_Final.zip with its manifest and inference module. The [dashboard](../dashboard/README.md#private-hourly-demo) uses the compact weights. No fitted weights are included in this repository.
