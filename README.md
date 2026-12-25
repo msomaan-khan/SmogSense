@@ -83,4 +83,4 @@ Huzaifa Ahadi (534539) and Muhammad Somaan Khan (501534)
 
 NUST SEECS · CS-419 Deep Learning · DL-06
 
-We used AI assistants for experiment design, coding, debugging, analysis and documentation. The executed notebooks and exported results provide the evidence for the reported measurements.
+**AI assistance.** We used AI assistants for experiment design, coding, and debugging.
