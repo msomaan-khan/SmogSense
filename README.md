@@ -61,7 +61,9 @@ python dashboard/check_dashboard.py
 python -m streamlit run dashboard/app.py --server.address 127.0.0.1
 ```
 
-Start with **Results**, then try **Daily warning** with an hourly CSV or an archived OpenAQ record. The public app uses logistic regression. The [dashboard guide](dashboard/README.md) covers Windows setup, CSV formats, private LSTM replay and hourly inference.
+![Daily warning page for 1 November 2024 with the outcome revealed](dashboard/assets/daily_warning.png)
+
+The app opens on **Daily warning**. Choose an archived OpenAQ evening or upload an hourly CSV, then reveal what happened next. You can hide readings, see which hours the model relied on and change the last 24 hours. **City map** compares twelve stations, **Results** compares the methods and **How it works** explains the system. The public app uses logistic regression. The picture shows the private LSTM replay. The [dashboard guide](dashboard/README.md) covers Windows setup, CSV formats, private LSTM replay and hourly inference.
 
 > **Research use only.** The dashboard has no live sensor feed. Do not use its warnings to make health or school closure decisions.
 

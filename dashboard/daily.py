@@ -187,3 +187,24 @@ def season(series, networks):
         rows.append(dict(Evening=origin.tz_convert(TZ).date(), Score=score, Peak=peak,
                          Outcome=verdict(result['warn'][result['main']], peak) if result else 'Not scored'))
     return pd.DataFrame(rows)
+
+
+def influence(history, networks, block=6):
+    """Hide six hours at a time. A positive change means those hours raised the score."""
+    base = predict(history, networks)
+    main = base['main']
+    rows = []
+    for start in range(0, HISTORY, block):
+        x = history.copy()
+        seen = int(x.iloc[start:start + block].notna().sum())
+        x.iloc[start:start + block] = np.nan
+        changed = predict(x, networks)
+        rows.append(dict(Start=history.index[start], Seen=seen, Change=base['scores'][main] - changed['scores'][main] if changed and seen else 0.))
+    return pd.DataFrame(rows)
+
+
+def rescale(history, networks, percent):
+    """Decide again with the last 24 readings changed by a percentage."""
+    x = history.astype(float).copy()
+    x.iloc[-24:] *= 1 + percent / 100
+    return predict(x, networks)

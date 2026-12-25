@@ -49,4 +49,4 @@ Extract the 06 archive so that `checkpoints/` and `results/` sit directly under 
 
 Keep the scaler and all seed-specific configurations with the private weights. Use the [checkpoint inventory](../checkpoints/README.md) to distinguish 06's E8 fallback from the 07 quantile fallback. The [validation guide](../results/README.md) explains the different sample counts.
 
-The [dashboard](../dashboard/README.md) uses Notebook 13 aggregates in public mode. The private demo adds replay and frozen inference.
+The [dashboard](../dashboard/README.md) shows aggregates from Notebooks 13, 14, 16 and 17 in public mode and runs the published logistic regression. The private files add the LSTM, the test replay and the hourly networks.

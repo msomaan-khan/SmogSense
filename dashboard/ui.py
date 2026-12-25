@@ -54,6 +54,11 @@ table.t tr.on td{font-weight:680;background:#e4eff5}
 .num small{font-size:15px;letter-spacing:0;font-weight:400}
 .note{color:#566776;margin:4px 0 10px}
 .flag{display:inline-block;padding:4px 10px;border-radius:5px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;margin:6px 0 26px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid #1b6f93;padding:14px 22px 0 0;margin:0;line-height:1.42;font-size:1.03rem;color:#566776}
+.steps li:last-child{border-color:#dd8a1c}
+.steps b{display:block;color:#16283a;font-size:1.2rem;margin-bottom:4px}
+.steps b:before{content:counter(s) ". "}
 @media(max-width:700px){.sky{padding:22px;min-height:290px}}
 </style>"""
 
@@ -84,12 +89,14 @@ def skyline(pm):
             roofs += f'<path d="M{x + 8} {404 - h}V{392 - h}H{x + 22}V{404 - h}z"/>'
         x += w
     lamps = ''.join(f'<circle cx="{a}" cy="{b}" r="2.600"/>' for a, b in zip(rng.integers(20, 1220, 34), rng.integers(382, 416, 34)))
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 420" preserveAspectRatio="xMidYMax slice"><defs>
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 420" preserveAspectRatio="xMidYMax slice"><style>.d{{animation:m 46s ease-in-out infinite alternate}}.e{{animation-duration:71s;animation-direction:alternate-reverse}}@keyframes m{{from{{transform:translateX(-140px)}}to{{transform:translateX(140px)}}}}@media(prefers-reduced-motion:reduce){{.d{{animation:none}}}}</style><defs>
+<filter id="b" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="34 11"/></filter>
 <linearGradient id="s" x2="0" y2="1"><stop stop-color="{_mix('#0f3350', '#4a3a2b', t)}"/><stop offset=".55" stop-color="{_mix('#1f5877', '#6b5236', t)}"/><stop offset="1" stop-color="{_mix('#6da3bb', '#a47d4e', t)}"/></linearGradient>
 <linearGradient id="h" x2="0" y2="1"><stop offset=".25" stop-color="{haze}" stop-opacity="0"/><stop offset="1" stop-color="{haze}"/></linearGradient></defs>
 <path fill="url(#s)" d="M0 0H1240V420H0z"/><circle cx="1150" cy="86" r="24" fill="#fff3d6" opacity="{.85 - .7 * t:.2f}"/>
 <g fill="{_mix('#1c4a64', '#5d4a35', t)}">{tower}{mosque}</g><path fill="url(#h)" opacity="{.18 + .8 * t:.2f}" d="M0 0H1240V420H0z"/>
 <g fill="{_mix('#0b2437', '#382c22', t)}">{roofs}</g><g fill="#ffc766" opacity="{.95 - .45 * t:.2f}">{lamps}</g>
+<g fill="{haze}" filter="url(#b)" opacity="{.12 + .55 * t:.2f}"><g class="d"><ellipse cx="860" cy="318" rx="330" ry="17"/><ellipse cx="250" cy="352" rx="300" ry="15"/></g><g class="d e"><ellipse cx="560" cy="372" rx="380" ry="16"/><ellipse cx="1090" cy="262" rx="240" ry="12"/></g></g>
 <path fill="url(#h)" opacity="{.05 + .5 * t:.2f}" d="M0 0H1240V420H0z"/></svg>'''
     return b64encode(svg.encode()).decode()
 

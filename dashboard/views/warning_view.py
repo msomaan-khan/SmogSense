@@ -134,7 +134,7 @@ with left:
     if reveal:
         fig.add_scatter(x=wall(ahead.index), y=ahead, mode='lines', name='What happened', line=dict(color=ui.BRICK, width=3), hovertemplate='%{y:.0f} µg/m³')
     else:
-        fig.add_annotation(x=now + pd.Timedelta(hours=12), y=.5, yref='paper', text='Next 24 h', showarrow=False, font=dict(color=ui.MUTED, size=16))
+        fig.add_annotation(x=now + pd.Timedelta(hours=12), y=.05, yref='paper', text='Next 24 h', showarrow=False, font=dict(color=ui.MUTED, size=16))
     fig.add_hline(y=daily.LIMIT, line_dash='dot', line_width=2, line_color=ui.INK, annotation_text='Limit 270', annotation_position='top right')
     high = max(300, history.max(), ahead.max() if reveal and ahead.notna().any() else 0)
     fig.update_yaxes(title='PM2.5 (µg/m³)', range=[0, 1.08 * high])
@@ -146,6 +146,33 @@ with right:
     for method, value in result['scores'].items():
         ui.gauge(ui.NAMES[method], value, daily.CUT[method], 300 if method == 'Mean rule' else 1, ' µg/m³' if method == 'Mean rule' else '')
     st.caption('The dark mark is the cutoff. We fixed all cutoffs before the final test.')
+
+st.subheader('Look inside the decision')
+why, what_if = st.tabs(['Which hours mattered', 'Change the air'])
+with why:
+    impact = daily.influence(history, networks)
+    middle = wall(pd.DatetimeIndex(impact.Start)) + pd.Timedelta(hours=2.5)
+    text = [f'{wall(t):%d %b, %H:%M} and the next 5 h<br>' + (f'Score change {c:+.2f}' if n else 'No readings') for t, c, n in zip(impact.Start, impact.Change, impact.Seen)]
+    fig = go.Figure()
+    for name, color, keep in [('Raised the score', ui.AMBER, impact.Change >= 0), ('Lowered the score', ui.BLUE, impact.Change < 0)]:
+        fig.add_bar(x=middle[keep], y=impact.Change[keep], width=5.2 * 3.6e6, name=name, marker_color=color, customdata=[t for t, k in zip(text, keep) if k], hovertemplate='%{customdata}<extra></extra>')
+    span = max(.1, 1.2 * impact.Change.abs().max())
+    fig.update_yaxes(title='Effect on the score', range=[-span, span], zeroline=True, zerolinecolor=ui.INK)
+    fig.update_xaxes(showgrid=False, range=[now - pd.Timedelta(hours=72), now + pd.Timedelta(hours=1)])
+    fig.update_layout(barcornerradius=3)
+    ui.show(fig, 270)
+    strongest = impact.loc[impact.Change.abs().idxmax()]
+    st.write(f'We hide six hours at a time and ask the {main} again. The strongest block starts on {wall(strongest.Start):%A at %H:%M}: '
+             f'without it the score would be {score - strongest.Change:.2f} instead of {score:.2f}.')
+    st.caption('This shows what the model relies on. It does not show what causes smog.')
+with what_if:
+    a, b = st.columns([1, 1.3], gap='large')
+    percent = a.slider('Change the last 24 hours of PM2.5 by', -60, 60, -30, 5, format='%d%%')
+    a.caption('This tests how the model reacts to its input. It does not predict the effect of cleaner air on the next day.')
+    changed = daily.rescale(history, networks, percent)
+    with b:
+        ui.gauge(f'{main}, real readings', score, daily.CUT[main], 1)
+        ui.gauge(f'{main}, readings changed by {percent:+d}%'.replace('-', '−'), changed['scores'][main], daily.CUT[main], 1)
 
 if source == 'Final test year':
     st.subheader('The whole test season')

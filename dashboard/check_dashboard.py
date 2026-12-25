@@ -14,6 +14,8 @@ app.switch_page('views/results_view.py').run()
 assert clean() and all(v in page_text() for v in ['79.6%', '88.7%', '0.839'])
 app.pills[0].set_value('Mean rule').run()
 assert clean() and '0.833' in page_text() and app.header[0].value.startswith('92 of 97')
+app.switch_page('views/method_view.py').run()
+assert clean() and '35,492' in page_text()
 app.switch_page('views/hourly_view.py').run()
 assert clean()
 if app.radio:
@@ -25,12 +27,14 @@ if app.radio:
 for split in ['Temporal', 'Spatial', 'Spatial_future']:
     app.selectbox[0].set_value(split).run()
     assert clean() and 'warning precision' in page_text()
-print('Results and hourly pages open.')
+print('Results, method and hourly pages open.')
 
 hours = pd.date_range('2026-01-01 18:00', periods=96, freq='h', tz=daily.TZ)
 clean_air, smog = (pd.Series(level + (hours.hour % 12), hours, dtype=float) for level in (30, 330))
 assert not daily.predict(clean_air)['warn']['Logistic regression'] and daily.predict(smog)['warn']['Logistic regression']
 assert daily.predict(pd.Series(float('nan'), hours)) is None
+tested = daily.influence(smog.iloc[-72:], None)
+assert len(tested) == 12 and daily.rescale(smog.iloc[-72:], None, 0)['scores'] == daily.predict(smog)['scores']
 print('Daily warning reacts to clean air, smog and a silent sensor.')
 if daily.installed():
     app.switch_page('views/warning_view.py').run()

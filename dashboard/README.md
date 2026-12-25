@@ -4,7 +4,9 @@
 
 The dashboard opens on **Daily warning**, which has the decision for one evening, the three days before it and the answer of each method. The haze over the skyline follows the measured mean PM2.5. Move between evenings, reveal what happened next, or hide the last 6, 12 or 18 hours to imitate a silent sensor. With the private files a calendar shows every evening of the test season, and a click opens it.
 
-**City map** runs the same evening at twelve OpenAQ stations. **Results** compares all methods on the final test, with ablations and outages. **First hourly system** keeps the original 6-, 12- and 24-hour evaluation.
+Two tools look inside a decision. One hides six hours at a time to show which readings the model relied on. The other changes the last 24 hours and asks the model again. They describe the model and not the causes of smog.
+
+**City map** runs the same evening at twelve OpenAQ stations. **Results** compares all methods on the final test, with ablations and outages. **How it works** explains the inputs, the network, the data splits and the safeguards. **First hourly system** keeps the original 6-, 12- and 24-hour evaluation.
 
 | Mode | Available with the repository | Optional private files |
 |---|---|---|
