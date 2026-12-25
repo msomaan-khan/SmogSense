@@ -20,6 +20,7 @@ Start each notebook in a fresh working directory. The links below point to execu
 | [13 · Independent evaluation](13_SmogSense_Independent_Evaluation.ipynb) | Use the original 08 and frozen 12 exports. Check replay before evaluating the two holdouts. [Test results](../results/13/test_metrics.csv) |
 | [14 · Data and error audit](14_SmogSense_Data_Error_Audit.ipynb) | Attach the V1 dataset and the 13 export. No training. Checks data quality, baselines and warning errors, then defines the daily labels. [Results](../results/14/v2_warning_rules.csv) |
 | [15 · Daily baselines](15_SmogSense_Daily_Baselines.ipynb) | Attach the V1 dataset and the output of 14. Compares simple rules, logistic regression, gradient boosting and an LSTM. CPU is enough. [Results](../results/15/daily_comparison.csv) |
+| [16 · Daily Transformer](16_SmogSense_Daily_Transformer.ipynb) | Attach V1 and the outputs of 14 and 15. Run all cells on CPU with internet off. Compare ablations and simulated outages, then freeze the models and cutoffs for 17. |
 
 ## Running 08 and 09
 

@@ -44,6 +44,20 @@ These scores describe one station and were used for development. They can't be c
 
 ![Precision and recall on all days and on smog starts](15/daily_baselines.png)
 
+## Daily Transformer and ablations
+
+[Notebook 16](../notebooks/16_SmogSense_Daily_Transformer.ipynb) used the same 618 development days as Notebook 15. In the [daily comparison](16/daily_transformer.csv), the Transformer without weather reached 90.2% recall and 68.2% precision. Its F1 of 0.777 fell below the mean rule (0.791) and the LSTM (0.792). The [frozen settings](16/frozen_system.json) designate the LSTM for the primary comparison against the mean rule in Notebook 17.
+
+Removing weather increased average precision by 0.117 (95% interval 0.058 to 0.179). The [training and new season scores](16/training_against_new.csv) show a smaller gap without weather. We added a second round after seeing the first. Without weather, each remaining [ablation interval](16/ablation_differences.csv) for average precision included zero.
+
+![Changes in average precision, training and new season performance, and simulated sensor outages](16/transformer_ablations.png)
+
+The right panel shows why we kept missingness flags. When we hid the last 12 hours, [average precision with flags](16/outage_flag_effect.csv) was 0.834 versus 0.740 without them. [F1 at fixed cutoffs](16/outage.csv) changed little. The [peak errors](16/peak_errors.csv) show a trade-off. Robust loss reduced overall peak MAE from 88 to 83 µg/m³ but increased underestimation on smog days from 77 to 99 µg/m³.
+
+[Season scores](16/by_season.csv) · [Seed scores](16/seed_scores.csv) · [Paired comparisons](16/candidate_differences.csv)
+
+The private [Kaggle run](https://www.kaggle.com/code/huzaifaahadi/16-smogsense-daily-transformer?scriptVersionId=387893569) retains the weights, individual predictions and full archive manifest. The archive SHA-256 is `dfb5cbb0d0a500e6e1800c5d0addc24bc09f975f9e99496f2114a9bf5833df42`.
+
 ## Model selection
 
 [Notebook 12](../notebooks/12_SmogSense_Final_Model_Selection.ipynb) matched 36,838 validation records. JEPA achieved the lowest [mean seed MAE](12/ranking.csv) at 16.3847. Averaging the three forecasts produced [ensemble MAE](12/ensemble_scores.csv) of 16.2546 versus 16.3822 for the scratch control. The [72-hour paired interval](12/paired_bootstrap.csv) for the difference was −0.404 to +0.145 µg/m³. This leaves the benefit of pretraining uncertain. [Near-duplicate schedules](12/near_duplicates.csv) are repeated evidence.

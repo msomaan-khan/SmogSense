@@ -45,6 +45,12 @@ The LSTM raises the fewest false alarms, but no model clearly beats the 24-hour 
 
 ![Precision and recall of the daily warning methods on all days and on smog starts](results/15/daily_baselines.png)
 
+### Daily Transformer and ablations
+
+[Notebook 16](notebooks/16_SmogSense_Daily_Transformer.ipynb) compared the Transformer with the same daily baselines over 618 development days. Removing archived weather raised average precision from 0.746 to 0.864. The resulting Transformer caught 193 of 214 smog days but raised 90 false alarms. The LSTM caught 160 and raised 30 false alarms.
+
+We selected the LSTM for the final V1 comparison because its average precision (0.880) exceeded the Transformer's. Logistic regression had the highest F1 (0.798). [Development scores](results/16/daily_transformer.csv) · [Ablations and outages](results/README.md#daily-transformer-and-ablations) · [Frozen settings](results/16/frozen_system.json)
+
 ## Run the dashboard locally
 
 From the repository root, use a Python 3.12 virtual environment.
@@ -153,6 +159,6 @@ python -m pytest -q
 
 ## Remaining work
 
-Train the daily Transformer with controlled ablations (Notebook 16) and score the frozen models once on the V1 test (Notebook 17). Verify the launcher on the presentation laptop, complete the report and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
+Score the frozen models once on the V1 test (Notebook 17). Verify the launcher on the presentation laptop, complete the report and prepare the demonstration. Keep future model changes separate from the published holdout evaluation.
 
-AI assistants supported experiment design, coding, debugging, analysis and documentation, including Notebooks 14 and 15. Saved experiment outputs provide the reported measurements.
+AI assistants supported experiment design, coding, debugging, analysis and documentation, including Notebooks 14–16. Saved experiment outputs provide the reported measurements.
