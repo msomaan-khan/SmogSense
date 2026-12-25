@@ -2,61 +2,85 @@
  "13137726": {
   "location": 4515157,
   "name": "Barki, Lahore",
-  "provider": "AirGradient"
+  "provider": "AirGradient",
+  "lat": 31.4591591,
+  "lon": 74.5396309
  },
  "13154528": {
   "location": 4527173,
   "name": "Learning Alliance Intl. DHA",
-  "provider": "AirGradient"
+  "provider": "AirGradient",
+  "lat": 31.525621,
+  "lon": 74.436078
  },
  "13182280": {
   "location": 4554729,
   "name": "Sandha Road",
-  "provider": "AirGradient"
+  "provider": "AirGradient",
+  "lat": 31.562302,
+  "lon": 74.3027031
  },
  "13183459": {
   "location": 4555745,
   "name": "Ravi Road",
-  "provider": "AirGradient"
+  "provider": "AirGradient",
+  "lat": 31.602875,
+  "lon": 74.300927
  },
  "13192746": {
   "location": 4568423,
   "name": "Model Town",
-  "provider": "AirGradient"
+  "provider": "AirGradient",
+  "lat": 31.491676,
+  "lon": 74.313288
  },
  "13223107": {
   "location": 4605119,
   "name": "College Road",
-  "provider": "AirGradient"
+  "provider": "AirGradient",
+  "lat": 31.421799,
+  "lon": 74.274837
  },
  "14671488": {
   "location": 6135313,
   "name": "Ghazi Road Interchange",
-  "provider": "Hawanama"
+  "provider": "Hawanama",
+  "lat": 31.489402,
+  "lon": 74.4176706
  },
  "14671503": {
   "location": 6135328,
   "name": "Honda Gateway",
-  "provider": "Hawanama"
+  "provider": "Hawanama",
+  "lat": 31.4515,
+  "lon": 74.2098
  },
  "14671504": {
   "location": 6135329,
   "name": "LAS Lahore",
-  "provider": "Hawanama"
+  "provider": "Hawanama",
+  "lat": 31.5466,
+  "lon": 74.3538
  },
  "14671511": {
   "location": 6135336,
   "name": "Syed Maratib Ali Road",
-  "provider": "Hawanama"
+  "provider": "Hawanama",
+  "lat": 31.5287712,
+  "lon": 74.3454402
  },
  "14671532": {
   "location": 6135357,
   "name": "VTS",
-  "provider": "Hawanama"
+  "provider": "Hawanama",
+  "lat": 31.5083,
+  "lon": 74.321
  },
  "14671549": {
   "location": 6135374,
   "name": "Near Ada Plot, Raiwind Road",
-  "provider": "Hawanama"
+  "provider": "Hawanama",
+  "lat": 31.3766,
+  "lon": 74.2379
  }
 }

@@ -6,72 +6,61 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import ui
+from ui import AMBER, BLUE, BRICK, NAMES, PALE, show
+
 RESULTS = Path(__file__).resolve().parents[2] / 'results'
-TEAL, GRAY, LIGHT, ORANGE = '#007568', '#8A9AA3', '#C9D3D8', '#BB572E'
+GRAY = '#8494a1'
 read = lambda name: pd.read_csv(RESULTS / name)
-NAMES = {'Yesterday ≥ 270': 'Smog in the last 24 h', 'Mean rule': '24-hour mean', 'Logistic regression': 'Logistic regression',
-         'LSTM': 'LSTM (main model)', 'Transformer': 'Transformer'}
+SCORES = dict(percent=['Precision', 'Recall'], decimals={'F1': 3, 'AP': 3, 'MAE': 1})
 
-
-def show(fig, height=330):
-    fig.update_layout(height=height, margin=dict(t=20, l=10, r=20, b=10), plot_bgcolor='white', paper_bgcolor='rgba(0,0,0,0)',
-                      legend=dict(orientation='h', y=1.12, x=0), hoverlabel=dict(bgcolor='white'))
-    fig.update_xaxes(gridcolor='#E6ECEC', zeroline=False)
-    fig.update_yaxes(gridcolor='#E6ECEC', zeroline=False)
-    st.plotly_chart(fig, config={'displayModeBar': False})
-
-
-def percent_table(frame, columns):
-    frame = frame.assign(**{c: 100 * frame[c] for c in columns})
-    st.dataframe(frame, hide_index=True, column_config={c: st.column_config.NumberColumn(format='%.1f%%') for c in columns}
-                 | {c: st.column_config.NumberColumn(format='%.3f') for c in ['F1', 'AP'] if c in frame})
-
-
-st.title('Final results')
-st.caption('Every evening at 18:00 the system answers one question. Will at least one of the next 24 hours reach 270 µg/m³?')
 daily = read('17/daily_test.csv').set_index('Model')
 primary = json.loads((RESULTS / '17' / 'primary_result.json').read_text())
-main = daily.loc[primary['main']]
-for col, (label, value, note) in zip(st.columns(4), [
-        ('Precision', f'{main.Precision:.1%}', f'{int(main.FP)} false alarms'),
-        ('Recall', f'{main.Recall:.1%}', f'{int(main.TP)} of {int(main.Smog_days)} smog days caught'),
-        ('F1 score', f'{main.F1:.3f}', f"24-hour mean rule: {primary['F1_reference']:.3f}"),
-        ('Average precision', f'{main.AP:.3f}', f'{int(main.Days)} scored evenings')]):
-    with col.container(border=True):
-        st.metric(label, value)
-        st.caption(note)
-st.caption('LSTM on the final V1 test. The scored evenings run from July 2024 to February 2025. Models and cutoffs were fixed and published before the test was opened.')
+st.title('How well does it warn?')
+st.markdown('<p class="lead">Every evening at 18:00 we ask whether any of the next 24 hours will reach 270 µg/m³. These scores come from a year that stayed closed until every model and cutoff was fixed.</p>', unsafe_allow_html=True)
+method = st.pills('Method', list(daily.index), default=primary['main'], format_func=NAMES.get) or primary['main']
+m = daily.loc[method]
+clear = int(m.Days - m.TP - m.FP - m.FN)
+left, right = st.columns([1, 1.25], gap='large')
+with left:
+    st.header(f'{int(m.TP)} of {int(m.Smog_days)} smog days caught, with {int(m.FP)} false alarms')
+    ui.facts([('precision', f'{m.Precision:.1%}'), ('recall', f'{m.Recall:.1%}'), ('F1', f'{m.F1:.3f}'), ('avg. precision', 'none' if pd.isna(m.AP) else f'{m.AP:.3f}')])
+    st.write('Precision is the share of warnings that were right. Recall is the share of smog days that got a warning. F1 combines the two.')
+with right:
+    squares = lambda n, color: f'<i style="background:{color}"></i>' * n
+    st.markdown(f'<b>{int(m.Smog_days)} smog days</b><div class="days">{squares(int(m.TP), BLUE)}{squares(int(m.FN), BRICK)}</div>'
+                f'<div class="key">Blue: caught ({int(m.TP)}). Red: missed ({int(m.FN)}).</div>'
+                f'<b>{int(m.Days - m.Smog_days)} days without smog</b><div class="days">{squares(int(m.FP), AMBER)}{squares(clear, PALE)}</div>'
+                f'<div class="key">Amber: false alarm ({int(m.FP)}). Grey: correctly quiet ({clear}).</div>', unsafe_allow_html=True)
 
-tabs = st.tabs(['Daily warning', 'Other stations', 'Hourly forecast', 'Ablations', 'Sensor outages', 'What we fixed'])
+tabs = st.tabs(['All methods', 'Other stations', 'Hourly forecast', 'Ablations', 'Sensor outages', 'What we fixed'])
 
 with tabs[0]:
-    st.subheader('All methods on the same evenings')
     t = daily.reset_index()[['Model', 'Precision', 'Recall', 'F1', 'AP', 'TP', 'FP', 'FN']]
     t.Model = t.Model.map(NAMES)
-    percent_table(t.rename(columns={'Model': 'Method', 'TP': 'Caught', 'FP': 'False alarms', 'FN': 'Missed'}), ['Precision', 'Recall'])
-    st.info(f"The LSTM and the 24-hour mean rule are level here. Their F1 difference is {primary['difference']:.3f}, "
-            f"with a 95% interval from {primary['low']:.3f} to {primary['high']:.3f}.")
-    left, right = st.columns(2)
+    ui.table(t.rename(columns={'Model': 'Method', 'TP': 'Caught', 'FP': 'False alarms', 'FN': 'Missed'}), highlight=NAMES[method], **SCORES)
+    st.write(f"The LSTM is our main model. On this station it is level with the 24-hour mean rule: the F1 difference is {primary['difference']:.3f}, "
+             f"with a 95% interval from {primary['low']:.3f} to {primary['high']:.3f}.".replace('-0.', '−0.'))
+    left, right = st.columns(2, gap='large')
     with left:
         st.subheader('F1 with 95% intervals')
         i = read('17/daily_intervals.csv').query("Measure == 'F1'").set_index('Model')
         order = list(daily.index)[::-1]
         fig = go.Figure(go.Scatter(
-            x=daily.F1[order], y=[NAMES[m] for m in order], mode='markers+text', text=[f'{v:.2f}' for v in daily.F1[order]],
-            textposition='top center', marker=dict(size=13, color=[TEAL if m == primary['main'] else GRAY for m in order]),
-            error_x=dict(array=i.High[order] - daily.F1[order], arrayminus=daily.F1[order] - i.Low[order], color=GRAY, thickness=2, width=0),
+            x=daily.F1[order], y=[NAMES[m] for m in order], mode='markers', marker=dict(size=14, color=[BLUE if m == method else GRAY for m in order]),
+            error_x=dict(array=i.High[order] - daily.F1[order], arrayminus=daily.F1[order] - i.Low[order], color=GRAY, thickness=2.5, width=0),
             hovertemplate='%{y}<br>F1 %{x:.3f}<extra></extra>'))
-        fig.update_xaxes(range=[.6, 1], title='F1')
-        show(fig)
+        fig.update_xaxes(range=[.6, 1])
+        show(fig, legend=False)
     with right:
-        st.subheader('Month by month')
-        m = read('17/daily_by_month.csv').query('Model == @primary["main"]')
+        st.subheader(f'{NAMES[method]}, month by month')
+        g = read('17/daily_by_month.csv').query('Model == @method')
         fig = go.Figure()
-        for column, label, color in [('TP', 'Caught', TEAL), ('FN', 'Missed', ORANGE), ('FP', 'False alarm', LIGHT)]:
-            fig.add_bar(x=pd.to_datetime(m.Month).dt.strftime('%b'), y=m[column], name=label, marker_color=color)
-        fig.update_layout(barmode='group', bargap=.3)
-        fig.update_xaxes(title='July 2024 to February 2025')
+        for column, label, color in [('TP', 'Caught', BLUE), ('FN', 'Missed', BRICK), ('FP', 'False alarm', AMBER)]:
+            fig.add_bar(x=pd.to_datetime(g.Month).dt.strftime('%b %y'), y=g[column], name=label, marker_color=color)
+        fig.update_layout(barmode='group', bargap=.3, barcornerradius=3)
         fig.update_yaxes(title='Days')
+        fig.update_xaxes(showgrid=False)
         show(fig)
 
 with tabs[1]:
@@ -83,14 +72,14 @@ with tabs[1]:
     left, right = st.columns([1, 1.1])
     with left:
         v.Model = v.Model.map(NAMES)
-        percent_table(v[['Model', 'Precision', 'Recall', 'F1']].rename(columns={'Model': 'Method'}), ['Precision', 'Recall'])
-        st.success(f'Here the LSTM beats the 24-hour mean rule by {d.F1_difference:.3f} in F1 (95% interval {d.Low:.3f} to {d.High:.3f}).')
+        ui.table(v[['Model', 'Precision', 'Recall', 'F1']].rename(columns={'Model': 'Method'}), highlight='LSTM', **SCORES)
+        st.write(f'Here the LSTM beats the 24-hour mean rule by {d.F1_difference:.3f} in F1 (95% interval {d.Low:.3f} to {d.High:.3f}).')
     with right:
         s = read('17/v2_transfer_stations.csv')
         s = s.pivot(index='Station', columns='Model', values='F1').sort_values('LSTM')
         fig = go.Figure()
         fig.add_scatter(x=s['Mean rule'], y=s.index, mode='markers', name='24-hour mean', marker=dict(size=11, color=GRAY))
-        fig.add_scatter(x=s.LSTM, y=s.index, mode='markers', name='LSTM', marker=dict(size=11, color=TEAL))
+        fig.add_scatter(x=s.LSTM, y=s.index, mode='markers', name='LSTM', marker=dict(size=11, color=BLUE))
         fig.update_xaxes(title='F1 by station')
         show(fig, 430)
 
@@ -102,14 +91,13 @@ with tabs[2]:
     with left:
         fig = go.Figure()
         fig.add_scatter(x=h.Validation_MAE[keep], y=keep, mode='markers', name='Validation', marker=dict(size=11, color='white', line=dict(color=GRAY, width=2)))
-        fig.add_scatter(x=h.Test_MAE[keep], y=keep, mode='markers', name='Final V1 test', marker=dict(size=12, color=TEAL))
+        fig.add_scatter(x=h.Test_MAE[keep], y=keep, mode='markers', name='Final V1 test', marker=dict(size=12, color=BLUE))
         fig.update_xaxes(title='Mean absolute error (µg/m³). Lower is better')
         show(fig, 380)
     with right:
         t = h.loc[keep[::-1], ['Test_MAE', 'Test_Precision', 'Test_Recall', 'Test_F1']].reset_index()
         t.columns = ['Model', 'MAE', 'Precision', 'Recall', 'F1']
-        t.MAE = t.MAE.round(1)
-        percent_table(t, ['Precision', 'Recall'])
+        ui.table(t, **SCORES)
         st.caption(f"Averages over three horizons. The quantile model's P10 to P90 range covered {h.Test_Coverage['Quantile warning']:.1f}% of readings. The target was 80%.")
     b = read('14/v2_baselines.csv').set_index('Method')
     st.write(f"On ten V2 stations the PatchTST ensemble reached an MAE of **{b.MAE['SmogSense']:.1f}**, against {b.MAE['Same hour yesterday']:.1f} for the same hour yesterday.")
@@ -117,13 +105,13 @@ with tabs[2]:
 with tabs[3]:
     st.subheader('What happens when we remove a part?')
     a = read('17/hourly_ablations.csv').query("Period == 'Test'").iloc[::-1]
-    y = [f'{r.Ablation} · {r.Model}' for r in a.itertuples()]
-    fig = go.Figure(go.Scatter(x=a.Difference, y=y, mode='markers', marker=dict(size=13, color=TEAL),
-                               error_x=dict(array=a.High - a.Difference, arrayminus=a.Difference - a.Low, color=TEAL, thickness=2, width=0),
+    y = [f'{r.Ablation} ({r.Model})' for r in a.itertuples()]
+    fig = go.Figure(go.Scatter(x=a.Difference, y=y, mode='markers', marker=dict(size=13, color=BLUE),
+                               error_x=dict(array=a.High - a.Difference, arrayminus=a.Difference - a.Low, color=BLUE, thickness=2, width=0),
                                hovertemplate='%{y}<br>%{x:+.2f} µg/m³<extra></extra>'))
-    fig.add_vline(x=0, line_color=GRAY)
+    fig.add_vline(x=0, line_color=ui.INK, line_width=1.5)
     fig.update_xaxes(title='Change in MAE (µg/m³). Right of zero means the part helped')
-    show(fig, 340)
+    show(fig, 340, legend=False)
     st.write('Missing-reading flags helped. Archived weather helped XGBoost slightly and hurt the Transformer. The robust loss made no clear difference.')
     g = read('16/training_against_new.csv').groupby('Model')[['Training_days', 'New_season']].mean()
     st.write(f"Weather made the daily Transformer overfit. Its average precision was {g.Training_days['Full']:.2f} on training days and "
@@ -136,7 +124,7 @@ with tabs[4]:
         st.write('**Daily warning, F1**')
         o = read('17/daily_outage.csv').pivot(index='Hidden_hours', columns='Model', values='F1')
         fig = go.Figure()
-        for name, color in [('Mean rule', GRAY), ('Transformer', '#536DB7'), ('LSTM', TEAL)]:
+        for name, color in [('Mean rule', GRAY), ('Transformer', AMBER), ('LSTM', BLUE)]:
             fig.add_scatter(x=o.index, y=o[name], mode='lines+markers', name=NAMES[name], line=dict(color=color, width=3), marker=dict(size=9))
         fig.update_xaxes(title='Hours hidden before 18:00', tickvals=list(o.index))
         fig.update_yaxes(range=[.7, .9])
@@ -145,15 +133,15 @@ with tabs[4]:
         st.write('**Hourly forecast error with and without flags (µg/m³)**')
         f = read('17/hourly_flags_outage.csv')
         fig = go.Figure()
-        fig.add_scatter(x=f.Hidden_hours, y=f.MAE_changed, mode='lines+markers', name='Without flags', line=dict(color=ORANGE, width=3), marker=dict(size=9))
-        fig.add_scatter(x=f.Hidden_hours, y=f.MAE_reference, mode='lines+markers', name='With flags', line=dict(color=TEAL, width=3), marker=dict(size=9))
+        fig.add_scatter(x=f.Hidden_hours, y=f.MAE_changed, mode='lines+markers', name='Without flags', line=dict(color=AMBER, width=3), marker=dict(size=9))
+        fig.add_scatter(x=f.Hidden_hours, y=f.MAE_reference, mode='lines+markers', name='With flags', line=dict(color=BLUE, width=3), marker=dict(size=9))
         fig.update_xaxes(title='Hours hidden before the forecast', tickvals=list(f.Hidden_hours))
         show(fig)
 
 with tabs[5]:
     st.subheader('Why our first warnings failed')
     w = read('14/v2_warning_rules.csv').iloc[[0, 1, 3]][['Rule', 'FP', 'Precision', 'Recall', 'F1']]
-    percent_table(w.rename(columns={'FP': 'False alarms'}), ['Precision', 'Recall'])
+    ui.table(w.rename(columns={'FP': 'False alarms'}), **SCORES)
     st.write('Same 33,533 hourly forecasts in every row. The first system used the wrong output for warnings, and its cutoff came from models with other class weights. '
              'Its validation period held only three extreme readings, so the problem stayed hidden.')
     st.caption('These hourly scores answer a harder question than the daily warning. The two should not be compared.')

@@ -2,21 +2,26 @@
 
 [Project overview](../README.md) · [Results](../results/README.md) · [Reproduction guide](../REPRODUCING.md)
 
-Start with **Results** to see the final test, then use **Daily warning** to explore a decision at one station. Hide the last 6, 12 or 18 hours to see how much the decision depends on recent readings. **First hourly system** shows the original 6-, 12- and 24-hour evaluation.
+The dashboard opens on **Daily warning**, which has the decision for one evening, the three days before it and the answer of each method. The haze over the skyline follows the measured mean PM2.5. Move between evenings, reveal what happened next, or hide the last 6, 12 or 18 hours to imitate a silent sensor. With the private files a calendar shows every evening of the test season, and a click opens it.
+
+**City map** runs the same evening at twelve OpenAQ stations. **Results** compares all methods on the final test, with ablations and outages. **First hourly system** keeps the original 6-, 12- and 24-hour evaluation.
 
 | Mode | Available with the repository | Optional private files |
 |---|---|---|
 | Results | Published tables and figures | None needed |
 | Daily warning | Logistic regression on a CSV or archived OpenAQ readings | LSTM and final test replay |
+| City map | Logistic regression at twelve stations | LSTM |
 | First hourly system | Evaluation by date, station group and outage | Historical replay and seven-network inference |
 
 The public app runs on CPU. The daily LSTM uses NumPy. The OpenAQ archive requires internet access and can lag behind the current day. Treat every output as a research demonstration.
 
 ## Try a daily CSV
 
-Choose **Upload a CSV** and download the template. Supply at least 72 hours, one row per whole hour. Include the UTC offset in `timestamp` and use µg/m³ for `pm25`. Leave missing concentrations blank. A zero is an observed value. End at 18:00 Pakistan time to match the evaluation.
+Choose **My own file** and download the template. Supply at least 72 hours, one row per whole hour. Include the UTC offset in `timestamp` and use µg/m³ for `pm25`. Leave missing concentrations blank. A zero is an observed value. End at 18:00 Pakistan time to match the evaluation.
 
 The hourly CSV has a different layout. See [private hourly demo](#private-hourly-demo) for its 144-hour format.
+
+The typeface is Anek Latin (SIL Open Font License, in `assets`). The city outline and the river come from Natural Earth, which is in the public domain.
 
 ## Start on Windows
 

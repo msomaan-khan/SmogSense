@@ -1,6 +1,7 @@
 """Daily smog warning from Notebooks 16 and 17. Runs without PyTorch."""
 from io import BytesIO
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
 import json
@@ -155,3 +156,34 @@ def outcome(series, origin):
     if ahead.notna().sum() < SYSTEM['protocol']['minimum_target_hours']:
         return ahead, None
     return ahead, float(ahead.max())
+
+
+def fetch_all(day):
+    """The same day for every station. A station that can't be read gives None."""
+    def one(sensor):
+        try:
+            return fetch(sensor, day)
+        except (OSError, ValueError):
+            return None
+    with ThreadPoolExecutor(12) as pool:
+        return dict(zip(STATIONS, pool.map(one, STATIONS)))
+
+
+def verdict(warned, peak):
+    """Name the outcome of one decision."""
+    if peak is None:
+        return 'Not scored'
+    return {(True, True): 'Caught', (True, False): 'False alarm', (False, True): 'Missed', (False, False): 'Clear day'}[bool(warned), peak >= LIMIT]
+
+
+def season(series, networks):
+    """Every evening of a record with its score and outcome. Uses the test rules of Notebook 17."""
+    rows = []
+    for origin in series.index[95:-24]:
+        if origin.tz_convert(TZ).hour != 18:
+            continue
+        result, peak = predict(series[:origin], networks), outcome(series, origin)[1]
+        score = result['scores'][result['main']] if result else np.nan
+        rows.append(dict(Evening=origin.tz_convert(TZ).date(), Score=score, Peak=peak,
+                         Outcome=verdict(result['warn'][result['main']], peak) if result else 'Not scored'))
+    return pd.DataFrame(rows)
