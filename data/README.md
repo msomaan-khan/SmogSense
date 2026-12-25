@@ -1,4 +1,22 @@
-# SmogSense Dataset
+# Lahore air quality data
+
+[Project overview](../README.md) · [Run order](../notebooks/README.md) · [Evaluation guide](../results/README.md)
+
+| Source | What we measured | What it can tell us |
+|---|---|---|
+| V1 · one station, 2019–2025 | 37,468 valid PM2.5 readings across 50,703 hours | How a model handles different winters at the same site |
+| V2 · twelve stations, 2025–2026 | 93,415 valid readings across 106,224 station-hours | How forecasts transfer across dates and locations |
+| [Observation log](observation_log.csv) | 63 published AQI readings on 54 dates | Local context for reported pollution episodes |
+
+We kept V1 and V2 separate. Their stations, time periods and gap patterns differ. All concentrations are in µg/m³. The observation log mixes AQI scales and does not supply concentration labels.
+
+## What counts as a scored evening?
+
+The [daily protocol](../results/14/daily_protocol.json) uses 72 hours of history, at least one reading in the most recent 24 hours and at least 18 observed hours in the next 24. Missing target hours remain missing. An extreme in an unobserved hour can therefore go undetected.
+
+We scored 229 of 316 V1 test evenings. This fraction describes evaluation coverage. It differs from the fraction of valid hourly readings and from the share of observations inside a prediction interval.
+
+We flagged runs of at least 24 identical readings as sensor faults. Flagging the entire run uses hindsight because the first repeated value cannot establish how long the run will last. The [opening record](../results/17/test_opened.json) lists 150 affected readings. Keeping them [left the daily F1 scores unchanged](../results/17/daily_test_with_stuck.csv).
 
 ## Dataset V2 · Lahore monitoring network
 

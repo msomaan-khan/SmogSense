@@ -1,6 +1,19 @@
 # Kaggle run order
 
-Start each notebook in a fresh working directory. The links below point to executed notebooks with saved outputs. Use the same private [Lahore splits](../data/README.md#storage-and-reproducibility) for 02–07. Use a GPU for the PyTorch runs.
+[Project overview](../README.md) · [Reproduction guide](../REPRODUCING.md) · [Result tables](../results/README.md)
+
+All 18 notebooks include saved outputs. To review the study, start with [17](17_SmogSense_Final_Test.ipynb) for the final test or [14](14_SmogSense_Data_Error_Audit.ipynb) for the warning failure. Neither requires a Kaggle account to read here.
+
+| Stage | What to follow |
+|---|---|
+| 01–07 | Build the single-station dataset, compare hourly baselines, then test uncertainty and outages. |
+| 08–13, including 09B | Select twelve stations, compare spatial models, freeze the system and evaluate two holdouts. |
+| 14–16 | Audit the hourly failures, define daily labels, compare models and freeze cutoffs. |
+| 17 | Replay validation before scoring the frozen V1 models and checking transfer to V2. |
+
+## Inputs and dependencies
+
+For an authorized reproduction, start each notebook in a fresh working directory. Use the same private [Lahore splits](../data/README.md#storage-and-reproducibility) for 02–07. The later daily experiments ran on CPU. A GPU helps with the earlier neural training runs.
 
 | Notebook | Additional input and purpose |
 |---|---|

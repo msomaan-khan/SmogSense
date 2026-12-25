@@ -1,6 +1,14 @@
-# Model configurations and private weights
+# Model settings and private weights
 
-This directory publishes settings. Run the [notebooks](../notebooks/README.md) or obtain authorized access to their private exports for fitted weights and scalers.
+[Architecture](../ARCHITECTURE.md) · [Run order](../notebooks/README.md) · [Dashboard setup](../dashboard/README.md)
+
+For the **daily warning**, start with the [frozen system](../results/16/frozen_system.json). It records the feature scaling, cutoffs, seeds and primary comparison. The [daily manifest](../dashboard/daily_manifest.json) identifies the private replay files. The public dashboard can run logistic regression without them.
+
+For **hourly forecasts at multiple stations**, start with [selection.json](selection.json). The [checkpoint index](../results/12/checkpoint_index.csv) maps model roles to the original runs. The seven networks have separate jobs, so restoring the point models alone will not reproduce the warning and interval outputs.
+
+The files here describe how to rebuild the models. To restore a trained network, obtain authorized access to the matching export and verify its manifest before loading the weights.
+
+## Earlier experiments
 
 | Stage | Configuration |
 |---|---|

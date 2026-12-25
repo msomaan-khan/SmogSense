@@ -1,22 +1,24 @@
-# Reports and remaining work
+# Reports and project history
 
-The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [interim experiment plan](interim_experiment_plan.md) record the earlier project stage. For the completed work through Notebook 13, see the [current architecture](../ARCHITECTURE.md) and [evaluation evidence](../results/README.md).
+[Project overview](../README.md) · [Final results](../results/README.md#final-test) · [Dashboard](../dashboard/README.md)
 
-## Project milestones
+The [interim report](SmogSense_Interim_Huzaifa&Somaan_.docx) and [experiment plan](interim_experiment_plan.md) describe the project at the interim deadline. We kept those documents intact so readers can compare the original plan with the work that followed.
 
-| Stage | Deliverable |
+## What changed after the interim report?
+
+| Stage | Decision and evidence |
 |---|---|
-| 08–09 · Completed | [V2 data and PatchTST evidence](../results/README.md#multi-station-experiments). The standard comparison used one epoch. |
-| 09B · Completed | [Training duration](../results/README.md#09b-training-duration) compared 27 conditions. Carry five-epoch P2 forward as a validation reference. |
-| 10 · Completed | [JEPA comparison](../results/README.md#10-jepa-pretraining) reduced mean validation MAE by 0.86% across three seeds. Retain both initializations as references. |
-| 11 · Completed | [Multi-task evaluation](../results/README.md#11-multi-task-learning) improved interval coverage but increased standard MAE and reduced winter F1 relative to the respective controls. |
-| 12 · Completed | [Frozen selection](../checkpoints/selection.json) covers the JEPA ensemble, joint warning head and adjusted quantile intervals. |
-| 13 · Completed | [Independent tests](../results/README.md#independent-evaluation) cover later dates, unseen stations and simulated outages. |
-| 14 · Completed | [Data and error audit](../results/README.md#data-and-error-audit) replaces the weak MAE reference and explains the low warning precision. |
-| 15 · Completed | [Daily warning baselines](../results/README.md#daily-warning-baselines) compare simple rules, tabular models and an LSTM over three later seasons. |
-| 16 · Completed | [Daily Transformer and ablations](../results/README.md#daily-transformer-and-ablations). The LSTM remains the main entry. |
-| 17 · Completed | [Final test](../results/README.md#final-test) of the frozen models on the V1 test, with a transfer check on twelve stations. |
-| Dashboard · Local prototype | [Streamlit](../dashboard/README.md) supports public results and a private demo. Windows presentation setup still needs confirmation. |
-| Final submission | Address interim feedback, document changes to the dataset and local evidence, and package the report, source, settings, checkpoints and reproduction instructions. |
+| 01–07 | We used one Lahore station to compare [hourly baselines and neural models](../EXPERIMENTS.md). We reserved a later period for final testing. |
+| 08–11 | We added [twelve stations](../data/README.md) and tested neighbouring readings, training duration, pretraining and multiple prediction tasks. |
+| 12–13 | We [froze the hourly system](../checkpoints/selection.json) and checked performance on [later dates and unseen stations](../results/README.md#independent-evaluation). |
+| 14 | We compared stronger baselines and examined [why the hourly warnings failed](../results/README.md#data-and-error-audit). That analysis motivated a separate daily question. |
+| 15–16 | We tested daily baselines and a Transformer across development seasons. We [recorded the LSTM comparison](../results/16/frozen_system.json) before scoring the final period. |
+| 17 | We [evaluated the frozen models](../notebooks/17_SmogSense_Final_Test.ipynb) and checked how the daily models transferred to twelve stations. |
 
-Continue the [observation log](../data/observation_log.csv) with dated, attributable evidence. Confirm that the evidence meets the course requirement. Keep observations separate from model training. Both team members should verify AI-assisted work, document contributions and prepare for individual explanations and live debugging.
+## Reading the final evidence
+
+The [opening record](../results/17/test_opened.json) identifies the V1 test period and the observations flagged as sensor faults. The [protocol](../results/17/final_protocol.json) records that training and cutoff changes were disabled. The [primary comparison](../results/17/primary_result.json) gives the paired difference and uncertainty interval.
+
+The [observation log](../data/observation_log.csv) documents published city AQI readings for context. We excluded it from training and scoring.
+
+The repository contains the interim report. For the latest findings, use the linked results and executed notebooks. The [reproduction guide](../REPRODUCING.md) explains which parts can be checked from a public checkout.

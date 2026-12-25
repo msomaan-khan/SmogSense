@@ -1,4 +1,20 @@
-# SmogSense architecture
+# How SmogSense makes a forecast
+
+[Project overview](README.md) · [Experiment comparisons](EXPERIMENTS.md) · [Model files](checkpoints/README.md)
+
+The hourly system predicts a concentration at three future times. The daily system asks whether the next 24 hours contain an extreme reading. Both use 72 hours of history, but their inputs, cutoffs and evaluation units differ.
+
+## Daily warning
+
+At 18:00 in Lahore, we combine the last three days of PM2.5 readings with an observation mask and calendar features. The LSTM passes this sequence through two recurrent layers. Each of three trained networks scores the next day. We average their scores and apply the [frozen cutoff](results/16/frozen_system.json) of about 0.437. The separate smog-start analysis uses its own cutoff.
+
+The [dashboard implementation](dashboard/daily.py) can also run logistic regression using the published coefficients. It withholds a daily decision if all of the last 24 hours are missing. Scoring a historical decision requires at least 18 observed hours in the following day. The model never receives those future hours as features.
+
+We chose the LSTM over the daily Transformer using development average precision. We then compared its F1 with the tuned 24-hour mean on the [final test](results/README.md#final-test). Logistic regression had the highest observed test F1. We kept the original comparison.
+
+## Reading the hourly designs
+
+The V2 system below uses a network of stations. The [V1 experiments](EXPERIMENTS.md) used a single station and explored how to handle missing history. Each design has its own fitted parameters.
 
 ## Frozen V2 system
 
@@ -100,7 +116,7 @@ A predictor maps online context embeddings to three target embeddings. The targe
 
 Each single-task control trains one objective. All four models use five epochs. The warning score cutoff is 0.5. [Configuration](checkpoints/multitask.json) · [Evaluation](results/README.md#11-multi-task-learning)
 
-## Planned comparisons
+## An open question
 
 | Candidate | Starting design | Question and control |
 |---|---|---|
@@ -108,6 +124,6 @@ Each single-task control trains one objective. All four models use five epochs. 
 
 ## Selection protocol
 
-Rank families by mean seed MAE over matched validation targets. Average predictions from the winning family separately. Notebook 12 used winter folds 1–2 to select the warning rule and folds 3–4 to assess it. It estimated interval corrections from the first 28 days of validation targets and compared adjusted interval scores on later origins.
+We ranked model families by mean MAE across seeds on matched validation targets. We then averaged the winning family’s predictions. Notebook 12 used winter folds 1–2 to select the warning rule and folds 3–4 to assess it. It estimated interval corrections from the first 28 days of validation targets and compared adjusted interval scores on later origins.
 
 Notebook 13 restored all seven networks and checked validation replay before opening the independent splits. It compared the frozen system against persistence and a trailing mean. The later-date sample at unseen sites overlaps the full spatial group. Any new model selection requires fresh evaluation data.

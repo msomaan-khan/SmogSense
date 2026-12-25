@@ -1,6 +1,18 @@
-# SmogSense results
+# Reading the SmogSense results
 
-Results of Notebooks 02–07 below use validation data. Notebook 17 scores the same models on the V1 test. Notebook 13 reports V2 holdout results. MAE, RMSE and interval width are in µg/m³. Precision, recall and F1 in the CSVs are fractions. PICP is prediction interval coverage in percent.
+[Project overview](../README.md) · [Development comparisons](../EXPERIMENTS.md) · [Reproduction guide](../REPRODUCING.md)
+
+| Question | Evidence | Unit of evaluation |
+|---|---|---|
+| Can we forecast an extreme day at one station? | [Final test](#final-test) | 229 evenings |
+| Does the frozen daily model travel well? | [Transfer by station](17/v2_transfer_stations.csv) | 3,864 station-days |
+| How accurate are the hourly forecasts? | [Independent evaluation](#independent-evaluation) | Forecasts at 6, 12 and 24 hours |
+| Why were hourly false alarms so frequent? | [Retrospective audit](#data-and-error-audit) | Same test records, different warning rules |
+| Which inputs helped? | [Daily ablations](#daily-transformer-and-ablations) and [hourly ablations](17/hourly_ablations.csv) | Matched comparisons |
+
+MAE, RMSE and interval width use µg/m³. Precision measures the share of warnings that were correct. Recall measures the share of events we caught. F1 balances the two. Prediction interval coverage measures how often the observation fell between the bounds.
+
+Notebooks 02–07 describe V1 development. Notebook 17 evaluates the frozen V1 models. Notebook 13 covers the V2 holdouts. The V2 transfer analysis in Notebook 17 reuses a period we had explored before.
 
 ## Independent evaluation
 
@@ -24,7 +36,15 @@ The first six metrics retain natural gaps. The last column hides the trailing 24
 
 [Notebook 17](../notebooks/17_SmogSense_Final_Test.ipynb) scored the frozen models on the V1 test and trained nothing. Every hourly model first [reproduced its validation score](17/validation_replay.csv). [Protocol](17/final_protocol.json) · [Opening record](17/test_opened.json)
 
-The LSTM caught 86 of 97 smog days with 22 false alarms. Its F1 of 0.839 is level with the mean rule at 0.833 ([planned comparison](17/primary_result.json)). [All daily scores](17/daily_test.csv) · [Intervals](17/daily_intervals.csv) · [Months](17/daily_by_month.csv) · [Outages](17/daily_outage.csv) · [With stuck readings](17/daily_test_with_stuck.csv)
+The LSTM caught 86 of 97 smog days with 22 false alarms. The [planned comparison](17/primary_result.json) gave F1 scores of 0.839 for the LSTM and 0.833 for the mean rule. The 95% interval for the difference (−0.036 to +0.047) includes zero. [All daily scores](17/daily_test.csv) · [Intervals](17/daily_intervals.csv) · [Months](17/daily_by_month.csv) · [Outages](17/daily_outage.csv) · [With stuck readings](17/daily_test_with_stuck.csv)
+
+### Where the daily warning struggled
+
+The LSTM missed all three positive days across July and August. In November it caught all 29 smog days and raised one false alarm. In February it caught 6 of 11 smog days across just 16 scored evenings. With so few events in some months, the [counts](17/daily_by_month.csv) are more informative than the ranking of monthly F1 scores.
+
+The [case studies](17/cases.csv) illustrate the main failure pattern. The model issued a high score before the air cleared on 27 December, but a much lower one before a sharp peak on 17 October.
+
+### Hourly comparisons on V1
 
 | Hourly ablation on the test | Change in MAE when removed (95% interval) |
 |---|---:|
@@ -36,7 +56,13 @@ The LSTM caught 86 of 97 smog days with 22 false alarms. Its F1 of 0.839 is leve
 
 Positive values mean the part helped. The flags matter more [during outages](17/hourly_flags_outage.csv). With six hidden hours, removing them raised MAE by 6.2 µg/m³. [Hourly scores](17/hourly_test.csv) were worse than on validation for every method. The quantile warning caught 87.5% of extreme hours at 51.2% precision, and its P10–P90 interval covered 81.8%.
 
-On twelve V2 stations the LSTM beat the mean rule by 0.035 in F1 ([intervals](17/v2_transfer_differences.csv), [stations](17/v2_transfer_stations.csv)). The period had been explored before, so this is a transfer check. Only 229 of 316 test evenings could be scored, and they include 20 smog starts.
+### Daily transfer to twelve stations
+
+On twelve V2 stations the LSTM beat the mean rule by 0.035 in F1 ([intervals](17/v2_transfer_differences.csv), [stations](17/v2_transfer_stations.csv)). The period had been explored before, so this is a transfer check.
+
+### Three decisions from the V1 test
+
+The LSTM caught 16 of 20 smog starts at the cutoff chosen for starts. The examples below show the daily warning decisions at the main cutoff.
 
 ![A caught smog start, a false alarm and a missed smog day](17/cases.png)
 

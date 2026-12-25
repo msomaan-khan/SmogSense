@@ -1,12 +1,22 @@
-# SmogSense dashboard
+# Run the SmogSense dashboard
 
-A local Streamlit app with three pages.
+[Project overview](../README.md) · [Results](../results/README.md) · [Reproduction guide](../REPRODUCING.md)
 
-- **Results** shows the final test scores of [Notebook 17](../results/17/daily_test.csv), the transfer check on twelve stations, the hourly models, the ablations, the outage tests and the repair of our first warnings.
-- **Daily warning** decides at 18:00 whether any of the next 24 hours will reach 270 µg/m³. Choose a station and a day from the public OpenAQ archive, or upload a CSV. Hide the last hours to imitate a sensor outage, then reveal what happened.
-- **First hourly system** keeps the independent evaluation of [Notebook 13](../results/13/test_metrics.csv).
+Start with **Results** to see the final test, then use **Daily warning** to explore a decision at one station. Hide the last 6, 12 or 18 hours to see how much the decision depends on recent readings. **First hourly system** shows the original 6-, 12- and 24-hour evaluation.
 
-The public version needs no weights or GPU. Its Daily warning page uses the published logistic regression. With the private daily files it runs the LSTM, our main model, and adds a replay of the final test year. PyTorch is not needed for either.
+| Mode | Available with the repository | Optional private files |
+|---|---|---|
+| Results | Published tables and figures | None needed |
+| Daily warning | Logistic regression on a CSV or archived OpenAQ readings | LSTM and final test replay |
+| First hourly system | Evaluation by date, station group and outage | Historical replay and seven-network inference |
+
+The public app runs on CPU. The daily LSTM uses NumPy. The OpenAQ archive requires internet access and can lag behind the current day. Treat every output as a research demonstration.
+
+## Try a daily CSV
+
+Choose **Upload a CSV** and download the template. Supply at least 72 hours, one row per whole hour. Include the UTC offset in `timestamp` and use µg/m³ for `pm25`. Leave missing concentrations blank. A zero is an observed value. End at 18:00 Pakistan time to match the evaluation.
+
+The hourly CSV has a different layout. See [private hourly demo](#private-hourly-demo) for its 144-hour format.
 
 ## Start on Windows
 
@@ -36,10 +46,6 @@ python -m streamlit run app.py --server.address 127.0.0.1
 ## Private daily files
 
 Copy the `data` and `weights` folders from `SmogSense_Demo_Private.zip` into the dashboard folder. They add three LSTM weight files and the readings of the V1 test year. The app compares their hashes with `daily_manifest.json` and ignores files that differ. Our NumPy version of the LSTM reproduces all 229 test scores of Notebook 17 within 0.000001. Keep these files out of Git.
-
-The OpenAQ mode needs internet. New days reach the archive after about three days, so it is not a live alarm. All six AirGradient stations but Barki had no readings when we checked 18 December 2026.
-
-Uploaded files need the columns `timestamp` (whole hours with a UTC offset) and `pm25` (µg/m³), with at least 72 hours. Leave missing hours blank.
 
 ## Private hourly demo
 
