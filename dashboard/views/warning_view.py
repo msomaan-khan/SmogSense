@@ -1,4 +1,5 @@
 """Run the frozen daily warning on data it has not seen."""
+from datetime import timedelta
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -34,7 +35,7 @@ def go_to(day):
 
 
 def move(key, step, low, high):
-    st.session_state[key] = min(max(st.session_state[key] + pd.Timedelta(days=step), low), high)
+    st.session_state[key] = min(max(st.session_state[key] + timedelta(days=step), low), high)
 
 
 def picked():
@@ -80,7 +81,7 @@ try:
                                   format_func=lambda s: daily.STATIONS[s]['name'])
             st.caption('Public readings. New days reach the archive after about three days. This needs internet.')
         today = pd.Timestamp.now(daily.TZ).date()
-        st.session_state.setdefault('archive_day', today - pd.Timedelta(days=5))
+        st.session_state.setdefault('archive_day', today - timedelta(days=5))
         with top:
             day, reveal = choose_day('archive_day', pd.Timestamp('2025-11-25').date(), today)
         series, origin = archive(sensor, str(day))
@@ -129,16 +130,16 @@ with left:
     st.subheader('Three days before the decision')
     history, now = result['history'], wall(origin)
     fig = go.Figure()
-    fig.add_vrect(x0=now, x1=now + pd.Timedelta(hours=24), fillcolor='#e3e9ee', line_width=0, layer='below')
+    fig.add_vrect(x0=now, x1=now + timedelta(hours=24), fillcolor='#e3e9ee', line_width=0, layer='below')
     fig.add_scatter(x=wall(history.index), y=history, mode='lines', name='Seen by the model', line=dict(color=ui.BLUE, width=3), hovertemplate='%{y:.0f} µg/m³')
     if reveal:
         fig.add_scatter(x=wall(ahead.index), y=ahead, mode='lines', name='What happened', line=dict(color=ui.BRICK, width=3), hovertemplate='%{y:.0f} µg/m³')
     else:
-        fig.add_annotation(x=now + pd.Timedelta(hours=12), y=.05, yref='paper', text='Next 24 h', showarrow=False, font=dict(color=ui.MUTED, size=16))
+        fig.add_annotation(x=now + timedelta(hours=12), y=.05, yref='paper', text='Next 24 h', showarrow=False, font=dict(color=ui.MUTED, size=16))
     fig.add_hline(y=daily.LIMIT, line_dash='dot', line_width=2, line_color=ui.INK, annotation_text='Limit 270', annotation_position='top right')
     high = max(300, history.max(), ahead.max() if reveal and ahead.notna().any() else 0)
     fig.update_yaxes(title='PM2.5 (µg/m³)', range=[0, 1.08 * high])
-    fig.update_xaxes(range=[now - pd.Timedelta(hours=72), now + pd.Timedelta(hours=24)], showgrid=False)
+    fig.update_xaxes(range=[now - timedelta(hours=72), now + timedelta(hours=24)], showgrid=False)
     fig.update_layout(hovermode='x unified')
     ui.show(fig, 360)
 with right:
@@ -151,14 +152,14 @@ st.subheader('Look inside the decision')
 why, what_if = st.tabs(['Which hours mattered', 'Change the air'])
 with why:
     impact = daily.influence(history, networks)
-    middle = wall(pd.DatetimeIndex(impact.Start)) + pd.Timedelta(hours=2.5)
+    middle = wall(pd.DatetimeIndex(impact.Start)) + timedelta(hours=2.5)
     text = [f'{wall(t):%d %b, %H:%M} and the next 5 h<br>' + (f'Score change {c:+.2f}' if n else 'No readings') for t, c, n in zip(impact.Start, impact.Change, impact.Seen)]
     fig = go.Figure()
     for name, color, keep in [('Raised the score', ui.AMBER, impact.Change >= 0), ('Lowered the score', ui.BLUE, impact.Change < 0)]:
         fig.add_bar(x=middle[keep], y=impact.Change[keep], width=5.2 * 3.6e6, name=name, marker_color=color, customdata=[t for t, k in zip(text, keep) if k], hovertemplate='%{customdata}<extra></extra>')
     span = max(.1, 1.2 * impact.Change.abs().max())
     fig.update_yaxes(title='Effect on the score', range=[-span, span], zeroline=True, zerolinecolor=ui.INK)
-    fig.update_xaxes(showgrid=False, range=[now - pd.Timedelta(hours=72), now + pd.Timedelta(hours=1)])
+    fig.update_xaxes(showgrid=False, range=[now - timedelta(hours=72), now + timedelta(hours=1)])
     fig.update_layout(barcornerradius=3)
     ui.show(fig, 270)
     strongest = impact.loc[impact.Change.abs().idxmax()]
@@ -188,7 +189,7 @@ if source == 'Final test year':
         fig.add_scatter(x=week[k], y=dates[k].dt.dayofweek, mode='markers', name=name, marker=dict(color=color, symbol=symbol, size=15), customdata=[[str(d), n] for d, n in zip(s.Evening[k], note)],
                         hovertemplate='%{customdata[0]}<br>%{customdata[1]}<extra></extra>', selected=dict(marker=dict(opacity=1)), unselected=dict(marker=dict(opacity=1)))
     here = pd.Timestamp(day)
-    fig.add_scatter(x=[here - pd.Timedelta(days=here.dayofweek)], y=[here.dayofweek], mode='markers', showlegend=False, hoverinfo='skip',
+    fig.add_scatter(x=[here - timedelta(days=here.dayofweek)], y=[here.dayofweek], mode='markers', showlegend=False, hoverinfo='skip',
                     marker=dict(symbol='square-open', size=21, color=ui.INK, line_width=2.5))
     fig.update_yaxes(tickvals=[0, 2, 4, 6], ticktext=['Mon', 'Wed', 'Fri', 'Sun'], range=[6.7, -.7], showgrid=False)
     fig.update_xaxes(showgrid=False, dtick='M1', tickformat='%b %Y')

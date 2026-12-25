@@ -1,4 +1,5 @@
 """Daily smog warning from Notebooks 16 and 17. Runs without PyTorch."""
+from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -102,7 +103,7 @@ def predict(series, networks=None, hidden=0):
     last = x.last_valid_index()
     return dict(scores=result, warn={m: v >= CUT[m] for m, v in result.items()}, main='LSTM' if networks else 'Logistic regression',
                 highest=float(recent.max()), missing=int(x.isna().sum()), history=x, last=last,
-                age=int((x.index[-1] - last) / pd.Timedelta(hours=1)))
+                age=int((x.index[-1] - last) / timedelta(hours=1)))
 
 
 def read_upload(source):
@@ -121,17 +122,17 @@ def read_upload(source):
         raise ValueError('PM2.5 must be a number of at least 0. Leave missing hours blank.')
     y.index = pd.DatetimeIndex(t)
     y = y.sort_index()
-    if len(y) < 1 or y.index[-1] - y.index[0] < pd.Timedelta(hours=HISTORY - 1):
+    if len(y) < 1 or y.index[-1] - y.index[0] < timedelta(hours=HISTORY - 1):
         raise ValueError('Provide at least 72 hours of history.')
     return y.reindex(pd.date_range(y.index[0], y.index[-1], freq='h'))
 
 
 def fetch(sensor, day):
     """Hourly readings from the public OpenAQ archive: three days before the decision and one day after."""
-    end = pd.Timestamp(day).tz_localize(TZ) + pd.Timedelta(hours=18)
+    end = pd.Timestamp(day).tz_localize(TZ) + timedelta(hours=18)
     parts = []
     for offset in range(-4, 2):
-        d = pd.Timestamp(day) + pd.Timedelta(days=offset)
+        d = pd.Timestamp(day) + timedelta(days=offset)
         location = STATIONS[sensor]['location']
         url = f'{ARCHIVE}locationid={location}/year={d.year}/month={d.month:02}/location-{location}-{d:%Y%m%d}.csv.gz'
         try:
@@ -141,7 +142,7 @@ def fetch(sensor, day):
                 continue
             raise
         parts.append(pd.read_csv(BytesIO(gzip.decompress(raw))))
-    grid = pd.date_range((end - pd.Timedelta(hours=95)).tz_convert('UTC'), (end + pd.Timedelta(hours=24)).tz_convert('UTC'), freq='h')
+    grid = pd.date_range((end - timedelta(hours=95)).tz_convert('UTC'), (end + timedelta(hours=24)).tz_convert('UTC'), freq='h')
     if not parts:
         return pd.Series(np.nan, grid), end.tz_convert('UTC')
     d = pd.concat(parts)
@@ -152,7 +153,7 @@ def fetch(sensor, day):
 
 def outcome(series, origin):
     """What happened in the next 24 hours, when at least 18 of them were recorded."""
-    ahead = series[origin + pd.Timedelta(hours=1):origin + pd.Timedelta(hours=24)]
+    ahead = series[origin + timedelta(hours=1):origin + timedelta(hours=24)]
     if ahead.notna().sum() < SYSTEM['protocol']['minimum_target_hours']:
         return ahead, None
     return ahead, float(ahead.max())

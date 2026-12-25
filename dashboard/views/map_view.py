@@ -1,4 +1,5 @@
 """One evening across the twelve stations of Dataset V2."""
+from datetime import timedelta
 import json
 
 import pandas as pd
@@ -31,11 +32,11 @@ st.title('One evening across Lahore')
 st.markdown('<p class="lead">The same model at twelve public sensors. It was trained on another station and never saw these.</p>', unsafe_allow_html=True)
 today = pd.Timestamp.now(daily.TZ).date()
 first = pd.Timestamp('2025-11-25').date()
-st.session_state.setdefault('map_day', st.session_state.get('map_kept', today - pd.Timedelta(days=5)))
+st.session_state.setdefault('map_day', st.session_state.get('map_kept', today - timedelta(days=5)))
 
 
 def move(step):
-    st.session_state.map_day = min(max(st.session_state.map_day + pd.Timedelta(days=step), first), today)
+    st.session_state.map_day = min(max(st.session_state.map_day + timedelta(days=step), first), today)
 
 
 def open_station(sensor):

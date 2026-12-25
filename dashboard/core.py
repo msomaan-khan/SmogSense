@@ -1,3 +1,4 @@
+from datetime import timedelta
 from pathlib import Path
 import json
 import pandas as pd
@@ -27,7 +28,7 @@ def read_history(src):
     d=d.apply(pd.to_numeric,errors='raise').astype(float)
     require(not np.isinf(d.values).any() and not (d<0).any().any(),'Only nonnegative, finite readings or blanks are accepted.')
     end=d.index.max()
-    require(end-d.index.min()>=pd.Timedelta(hours=143),'Include at least 144 hours of history.')
+    require(end-d.index.min()>=timedelta(hours=143),'Include at least 144 hours of history.')
     return d.reindex(pd.date_range(end=end,periods=144,freq='h')).reindex(columns=meta.index)
 def weights(sid):
     ids=[s for s in dev if s!=sid]
@@ -64,7 +65,7 @@ def inputs(d,sid,gap):
     local=d[sid].copy()
     if gap: local.iloc[-gap:]=np.nan
     last=local.last_valid_index()
-    age=int((d.index[-1]-last)/pd.Timedelta(hours=1)) if last is not None else 144
+    age=int((d.index[-1]-last)/timedelta(hours=1)) if last is not None else 144
     available=int(d.loc[d.index[-2],weights(sid).index].count())
     return local,last,age,available
 
